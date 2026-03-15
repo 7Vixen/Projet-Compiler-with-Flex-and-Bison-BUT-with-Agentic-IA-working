@@ -778,8 +778,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 37 "lexical.l"
+#line 38 "lexical.l"
 {
+                            //TODO la prof a suggéré une methode plus simple a voir 
                             /* commentaire multi-ligne : consommer jusqu a la fermeture */
                             int c;
                             int prev1 = 0, prev2 = 0;
@@ -794,126 +795,127 @@ YY_RULE_SETUP
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 50 "lexical.l"
+#line 52 "lexical.l"
 { return T_BEGINPROJECT; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 51 "lexical.l"
+#line 53 "lexical.l"
 { return T_ENDPROJECT;   }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 52 "lexical.l"
+#line 54 "lexical.l"
 { return T_SETUP;        }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 53 "lexical.l"
+#line 55 "lexical.l"
 { return T_RUN;          }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 54 "lexical.l"
+#line 56 "lexical.l"
 { return T_DEFINE;       }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 55 "lexical.l"
+#line 57 "lexical.l"
 { return T_CONST;        }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 56 "lexical.l"
+#line 58 "lexical.l"
 { return T_INTEGER;      }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 57 "lexical.l"
+#line 59 "lexical.l"
 { return T_FLOAT;        }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 58 "lexical.l"
+#line 60 "lexical.l"
 { return T_IF;           }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 59 "lexical.l"
+#line 61 "lexical.l"
 { return T_THEN;         }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 60 "lexical.l"
+#line 62 "lexical.l"
 { return T_ELSE;         }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 61 "lexical.l"
+#line 63 "lexical.l"
 { return T_ENDIF;        }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 62 "lexical.l"
+#line 64 "lexical.l"
 { return T_LOOP;         }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 63 "lexical.l"
+#line 65 "lexical.l"
 { return T_WHILE;        }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 64 "lexical.l"
+#line 66 "lexical.l"
 { return T_ENDLOOP;      }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 65 "lexical.l"
+#line 67 "lexical.l"
 { return T_FOR;          }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 66 "lexical.l"
+#line 68 "lexical.l"
 { return T_IN;           }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 67 "lexical.l"
+#line 69 "lexical.l"
 { return T_TO;           }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 68 "lexical.l"
+#line 70 "lexical.l"
 { return T_ENDFOR;       }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 69 "lexical.l"
+#line 71 "lexical.l"
 { return T_AND;          }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 70 "lexical.l"
+#line 72 "lexical.l"
 { return T_OR;           }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 71 "lexical.l"
+#line 73 "lexical.l"
 { return T_NON;          }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 72 "lexical.l"
+#line 74 "lexical.l"
 { return T_OUT;          }
 	YY_BREAK
 /*  3. IDENTIFICATEURS                                           */
 /*  La regex autorise les patterns valides (commence par lettre,*/
 /*  pas de __ ni de _ final), mais la longueur max (14) est     */
-/*  vérifiée dans l'action.                                      */
+/*  vérifiée dans l'action.     
+ /*  FIXME: on revois les fonction et les verifi vérifiée dans l'action.                                         */
 case 26:
 YY_RULE_SETUP
-#line 80 "lexical.l"
+#line 83 "lexical.l"
 {
                             /* Vérification longueur maximale : 14 caractères */
                             if ((int)strlen(yytext) > 14) {
@@ -934,7 +936,7 @@ YY_RULE_SETUP
 /* Réel signé entre parenthèses : (+5.76) ou (-5.76) */
 case 27:
 YY_RULE_SETUP
-#line 99 "lexical.l"
+#line 102 "lexical.l"
 {
                             yylval.float_val = (float)atof(yytext + 1); /* skip '(' */
                             return T_CONST_FLOAT;
@@ -942,9 +944,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 104 "lexical.l"
+#line 107 "lexical.l"
 {
-                            yylval.int_val = atoi(yytext + 1); /* skip '(' */
+                            yylval.int_val = atoi(yytext + 1); /* grace au +1 on skip skip '(' */
                             if(yylval.int_val < -32768 || yylval.int_val > 32767){
                                 fprintf(stderr,
                                     "Erreur_Lexicale, ligne %d, colonne %d, entite : '%s' — constante entiere trop grande (max 32767)\n",
@@ -955,7 +957,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 113 "lexical.l"
+#line 116 "lexical.l"
 {
                             yylval.float_val = (float)atof(yytext);
                             return T_CONST_FLOAT;
@@ -963,15 +965,20 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 117 "lexical.l"
+#line 120 "lexical.l"
 {
                             yylval.int_val = atoi(yytext);
+                            if(yylval.int_val < -32768 || yylval.int_val > 32767){
+                                fprintf(stderr,
+                                    "Erreur_Lexicale, ligne %d, colonne %d, entite : '%s' — constante entiere trop grande (max 32767)\n",
+                                    yylineno, yycolumn - (int)yyleng, yytext);
+                            }
                             return T_CONST_INT;
                         }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 121 "lexical.l"
+#line 129 "lexical.l"
 {
                             /* Stocker sans les guillemets */
                             int len = (int)strlen(yytext) - 2;
@@ -984,127 +991,127 @@ YY_RULE_SETUP
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 131 "lexical.l"
+#line 139 "lexical.l"
 { return T_ASSIGN;  }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 132 "lexical.l"
+#line 140 "lexical.l"
 { return T_LE;      }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 133 "lexical.l"
+#line 141 "lexical.l"
 { return T_GE;      }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 134 "lexical.l"
+#line 142 "lexical.l"
 { return T_EQ;      }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 135 "lexical.l"
+#line 143 "lexical.l"
 { return T_NEQ;     }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 136 "lexical.l"
+#line 144 "lexical.l"
 { return T_LT;      }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 137 "lexical.l"
+#line 145 "lexical.l"
 { return T_GT;      }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 138 "lexical.l"
+#line 146 "lexical.l"
 { return T_PLUS;    }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 139 "lexical.l"
+#line 147 "lexical.l"
 { return T_MINUS;   }
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 140 "lexical.l"
+#line 148 "lexical.l"
 { return T_MUL;     }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 141 "lexical.l"
+#line 149 "lexical.l"
 { return T_DIV;     }
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 142 "lexical.l"
+#line 150 "lexical.l"
 { return T_EQ_INIT; }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 143 "lexical.l"
+#line 151 "lexical.l"
 { return T_SEMI;    }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 144 "lexical.l"
+#line 152 "lexical.l"
 { return T_COLON;   }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 145 "lexical.l"
+#line 153 "lexical.l"
 { return T_PIPE;    }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 146 "lexical.l"
+#line 154 "lexical.l"
 { return T_LBRACE; }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 147 "lexical.l"
+#line 155 "lexical.l"
 { return T_RBRACE; }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 148 "lexical.l"
+#line 156 "lexical.l"
 { return T_LBRACK; }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 149 "lexical.l"
+#line 157 "lexical.l"
 { return T_RBRACK; }
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 150 "lexical.l"
+#line 158 "lexical.l"
 { return T_LPAREN; }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 151 "lexical.l"
+#line 159 "lexical.l"
 { return T_RPAREN; }
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 152 "lexical.l"
+#line 160 "lexical.l"
 { return T_COMMA;  }
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 153 "lexical.l"
+#line 161 "lexical.l"
 { /* ignorer les espaces / tabulations */ }
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 154 "lexical.l"
+#line 162 "lexical.l"
 { yycolumn = 1; /* yylineno incrémenté par l'option */ }
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 156 "lexical.l"
+#line 164 "lexical.l"
 {
                             fprintf(stderr,
                                 "Erreur_Lexicale, ligne %d, colonne %d, entite : '%s'\n",
@@ -1113,10 +1120,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 162 "lexical.l"
+#line 170 "lexical.l"
 ECHO;
 	YY_BREAK
-#line 1120 "lex.yy.c"
+#line 1127 "lex.yy.c"
 			case YY_STATE_EOF(INITIAL):
 				yyterminate();
 
@@ -2000,5 +2007,5 @@ int main()
 	return 0;
 	}
 #endif
-#line 162 "lexical.l"
+#line 170 "lexical.l"
 

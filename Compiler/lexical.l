@@ -34,7 +34,9 @@ CHAINE      \"[^\"]*\"
 
 "%%"[^\n]*              { /* commentaire ligne : ignorer */ }
 
+
 "//*"                   {
+                            //TODO la prof a suggéré une methode plus simple a voir 
                             /* commentaire multi-ligne : consommer jusqu a la fermeture */
                             int c;
                             int prev1 = 0, prev2 = 0;
@@ -75,7 +77,8 @@ CHAINE      \"[^\"]*\"
  /*  3. IDENTIFICATEURS                                           */
  /*  La regex autorise les patterns valides (commence par lettre,*/
  /*  pas de __ ni de _ final), mais la longueur max (14) est     */
- /*  vérifiée dans l'action.                                      */
+ /*  vérifiée dans l'action.     
+ /*  FIXME: on revois les fonction et les verifi vérifiée dans l'action.                                         */
 
 {IDENT_BASE}            {
                             /* Vérification longueur maximale : 14 caractères */
@@ -102,7 +105,7 @@ CHAINE      \"[^\"]*\"
                         }
 
 "("[+-]{ENTIER}")"      {
-                            yylval.int_val = atoi(yytext + 1); /* skip '(' */
+                            yylval.int_val = atoi(yytext + 1); /* grace au +1 on skip skip '(' */
                             if(yylval.int_val < -32768 || yylval.int_val > 32767){
                                 fprintf(stderr,
                                     "Erreur_Lexicale, ligne %d, colonne %d, entite : '%s' — constante entiere trop grande (max 32767)\n",
@@ -116,6 +119,11 @@ CHAINE      \"[^\"]*\"
                         }
 {ENTIER}                {
                             yylval.int_val = atoi(yytext);
+                            if(yylval.int_val < -32768 || yylval.int_val > 32767){
+                                fprintf(stderr,
+                                    "Erreur_Lexicale, ligne %d, colonne %d, entite : '%s' — constante entiere trop grande (max 32767)\n",
+                                    yylineno, yycolumn - (int)yyleng, yytext);
+                            }
                             return T_CONST_INT;
                         }
 {CHAINE}                {

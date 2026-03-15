@@ -68,7 +68,7 @@
 /* Copy the first part of user declarations.  */
 
 /* Line 189 of yacc.c  */
-#line 17 "syntaxic.y"
+#line 11 "syntaxic.y"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -86,7 +86,7 @@ extern char *yytext;
 
 void yyerror(const char *msg);
 
-/* Rapporteur d'erreur unifié (format imposé par le cahier des charges) */
+/* Rapporteur d'erreur  */
 static void report_error(const char *type, int line, int col, const char *entity) {
     fprintf(stderr, "%s, ligne %d, colonne %d, entite : '%s'\n",
             type, line, col, entity);
@@ -187,7 +187,7 @@ typedef union YYSTYPE
 {
 
 /* Line 214 of yacc.c  */
-#line 52 "syntaxic.y"
+#line 46 "syntaxic.y"
 
     int        int_val;
     float      float_val;
@@ -540,12 +540,12 @@ static const yytype_int8 yyrhs[] =
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint16 yyrline[] =
 {
-       0,   118,   118,   137,   138,   142,   143,   161,   165,   169,
-     176,   197,   210,   230,   243,   256,   262,   263,   271,   272,
-     276,   277,   278,   279,   280,   281,   282,   292,   304,   323,
-     334,   347,   365,   366,   383,   395,   399,   400,   404,   405,
-     423,   424,   425,   426,   427,   428,   437,   449,   450,   461,
-     462,   463,   464,   465,   466,   467,   468,   469
+       0,   104,   104,   119,   120,   124,   125,   135,   139,   143,
+     150,   164,   177,   193,   206,   219,   224,   225,   229,   230,
+     234,   235,   236,   237,   238,   239,   240,   245,   257,   272,
+     283,   296,   314,   315,   332,   344,   348,   349,   353,   354,
+     372,   373,   374,   375,   376,   377,   386,   398,   399,   410,
+     411,   412,   413,   414,   415,   416,   417,   418
 };
 #endif
 
@@ -1596,7 +1596,7 @@ yyreduce:
         case 2:
 
 /* Line 1455 of yacc.c  */
-#line 126 "syntaxic.y"
+#line 112 "syntaxic.y"
     {
             st_print(&symtable);
             free((yyvsp[(2) - (13)].str_val));
@@ -1606,28 +1606,28 @@ yyreduce:
   case 7:
 
 /* Line 1455 of yacc.c  */
-#line 162 "syntaxic.y"
+#line 136 "syntaxic.y"
     { /* Insertions faites dans liste_vars. */ ;}
     break;
 
   case 8:
 
 /* Line 1455 of yacc.c  */
-#line 166 "syntaxic.y"
+#line 140 "syntaxic.y"
     { /* Valeur entière accessible via $6. */ ;}
     break;
 
   case 9:
 
 /* Line 1455 of yacc.c  */
-#line 170 "syntaxic.y"
+#line 144 "syntaxic.y"
     { /* Valeur réelle accessible via $6. */ ;}
     break;
 
   case 10:
 
 /* Line 1455 of yacc.c  */
-#line 177 "syntaxic.y"
+#line 151 "syntaxic.y"
     {
             /* NOTA : liste_vars a déjà inséré l'ident en tant que NAT_VAR.
              * On corrige ici la nature en NAT_ARRAY et on fixe array_size.
@@ -1642,7 +1642,7 @@ yyreduce:
   case 11:
 
 /* Line 1455 of yacc.c  */
-#line 198 "syntaxic.y"
+#line 165 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(1) - (1)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1660,7 +1660,7 @@ yyreduce:
   case 12:
 
 /* Line 1455 of yacc.c  */
-#line 211 "syntaxic.y"
+#line 178 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(3) - (3)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1678,7 +1678,7 @@ yyreduce:
   case 13:
 
 /* Line 1455 of yacc.c  */
-#line 231 "syntaxic.y"
+#line 194 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(2) - (7)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1696,7 +1696,7 @@ yyreduce:
   case 14:
 
 /* Line 1455 of yacc.c  */
-#line 244 "syntaxic.y"
+#line 207 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(2) - (7)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1714,35 +1714,35 @@ yyreduce:
   case 15:
 
 /* Line 1455 of yacc.c  */
-#line 257 "syntaxic.y"
+#line 220 "syntaxic.y"
     { yyerror("Erreur_Syntaxique : declaration de constante malformee"); ;}
     break;
 
   case 16:
 
 /* Line 1455 of yacc.c  */
-#line 262 "syntaxic.y"
+#line 224 "syntaxic.y"
     { current_type = TYPE_INTEGER; ;}
     break;
 
   case 17:
 
 /* Line 1455 of yacc.c  */
-#line 263 "syntaxic.y"
+#line 225 "syntaxic.y"
     { current_type = TYPE_FLOAT;   ;}
     break;
 
   case 26:
 
 /* Line 1455 of yacc.c  */
-#line 283 "syntaxic.y"
+#line 241 "syntaxic.y"
     { yyerror("Erreur_Syntaxique : instruction invalide"); ;}
     break;
 
   case 27:
 
 /* Line 1455 of yacc.c  */
-#line 293 "syntaxic.y"
+#line 246 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (4)].str_val));
             if (sym == NULL) {
@@ -1759,7 +1759,7 @@ yyreduce:
   case 28:
 
 /* Line 1455 of yacc.c  */
-#line 305 "syntaxic.y"
+#line 258 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (7)].str_val));
             if (sym == NULL) {
@@ -1776,7 +1776,7 @@ yyreduce:
   case 31:
 
 /* Line 1455 of yacc.c  */
-#line 350 "syntaxic.y"
+#line 299 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(2) - (11)].str_val));
             if (sym == NULL) {
@@ -1790,7 +1790,7 @@ yyreduce:
   case 33:
 
 /* Line 1455 of yacc.c  */
-#line 367 "syntaxic.y"
+#line 316 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
             if (sym == NULL) {
@@ -1804,7 +1804,7 @@ yyreduce:
   case 34:
 
 /* Line 1455 of yacc.c  */
-#line 384 "syntaxic.y"
+#line 333 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(3) - (5)].str_val));
             if (sym == NULL) {
@@ -1818,14 +1818,14 @@ yyreduce:
   case 38:
 
 /* Line 1455 of yacc.c  */
-#line 404 "syntaxic.y"
+#line 353 "syntaxic.y"
     { free((yyvsp[(1) - (1)].str_val)); ;}
     break;
 
   case 39:
 
 /* Line 1455 of yacc.c  */
-#line 406 "syntaxic.y"
+#line 355 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
             if (sym == NULL) {
@@ -1839,7 +1839,7 @@ yyreduce:
   case 45:
 
 /* Line 1455 of yacc.c  */
-#line 429 "syntaxic.y"
+#line 378 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
             if (sym == NULL) {
@@ -1853,7 +1853,7 @@ yyreduce:
   case 46:
 
 /* Line 1455 of yacc.c  */
-#line 438 "syntaxic.y"
+#line 387 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (4)].str_val));
             if (sym == NULL) {
@@ -2089,7 +2089,7 @@ yyreturn:
 
 
 /* Line 1675 of yacc.c  */
-#line 472 "syntaxic.y"
+#line 421 "syntaxic.y"
 
 
 /* ================================================================== */

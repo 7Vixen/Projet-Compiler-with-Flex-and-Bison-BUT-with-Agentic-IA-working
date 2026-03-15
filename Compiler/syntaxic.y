@@ -1,17 +1,10 @@
 /*
- * syntaxic.y
- * ==========
- * Analyseur Syntaxique / Sémantique BISON pour le compilateur ProLang.
- * ProLang Compiler — Master 1 USTHB 2025/2026
- *
- * Compile avec : bison -d syntaxic.y
- * Le flag -d génère syntaxic.tab.h utilisé par lexical.l
- *
- * CORRECTION conflit shift/reduce :
- *   - suite_vars supprimé et remplacé par liste_vars (récursion gauche pure)
- *   - liste_vars se termine toujours sur T_IDENT, jamais sur T_COLON
- *   - la règle tableau est distinguée par T_LBRACK après T_COLON
- *   => BISON peut choisir sans ambiguïté dès le premier lookahead
+
+  CORRECTION conflit shift/reduce :
+     suite_vars supprimé et remplacé par liste_vars (récursion gauche pure)
+     liste_vars se termine toujours sur T_IDENT, jamais sur T_COLON
+    -la règle tableau est distinguée par T_LBRACK après T_COLON
+   POUR TOI YOUSRA 
  */
 
 %{
@@ -31,7 +24,7 @@ extern char *yytext;
 
 void yyerror(const char *msg);
 
-/* Rapporteur d'erreur unifié (format imposé par le cahier des charges) */
+/* Rapporteur d'erreur  */
 static void report_error(const char *type, int line, int col, const char *entity) {
     fprintf(stderr, "%s, ligne %d, colonne %d, entite : '%s'\n",
             type, line, col, entity);
@@ -77,7 +70,7 @@ static DataType current_type = TYPE_UNKNOWN;
 /* Opérateurs logiques */
 %token T_AND T_OR T_NON
 
-/* I/O */
+/* I/O les entré sortierr*/
 %token T_OUT
 
 /* Identificateur et constantes */
@@ -95,12 +88,7 @@ static DataType current_type = TYPE_UNKNOWN;
 %token T_SEMI T_COLON T_PIPE
 %token T_LBRACE T_RBRACE T_LBRACK T_RBRACK T_LPAREN T_RPAREN T_COMMA
 
-/* -------------------------------------------------------------------
- *  PRIORITE ET ASSOCIATIVITE des opérateurs
- *  Ordre croissant de priorité (du moins au plus prioritaire)
- *  Conforme au tableau du cahier des charges :
- *    AND < OR < NON < comparaisons < +/- < * /
- * ------------------------------------------------------------------- */
+
 %left  T_AND
 %left  T_OR
 %right T_NON
@@ -110,9 +98,6 @@ static DataType current_type = TYPE_UNKNOWN;
 
 %%
 
-/* ================================================================== */
-/*  1. STRUCTURE GENERALE DU PROGRAMME                                 */
-/* ================================================================== */
 
 programme
     : T_BEGINPROJECT T_IDENT T_SEMI
@@ -129,10 +114,6 @@ programme
         }
     ;
 
-/* ================================================================== */
-/*  2. PARTIE DECLARATIONS (Setup :)                                   */
-/* ================================================================== */
-
 partie_declarations
     : partie_declarations declaration
     | /* ε */
@@ -144,15 +125,7 @@ declaration
     ;
 
 /* ------------------------------------------------------------------
- * decl_define
- *
- * TOUTES les alternatives commencent par :
- *     T_DEFINE liste_vars T_COLON ...
- *
- * Après T_COLON, le lookahead distingue sans ambiguïté :
- *   - T_LBRACK  → tableau
- *   - T_INTEGER / T_FLOAT  → variable(s) (avec ou sans init)
- *
+ 
  * Le conflit état-18 est éliminé car T_IDENT est systématiquement
  * réduit en liste_vars avant d'atteindre T_COLON.
  * ------------------------------------------------------------------ */
@@ -185,14 +158,7 @@ decl_define
         }
     ;
 
-/* ------------------------------------------------------------------
- * liste_vars : un ou plusieurs identificateurs séparés par |
- *
- * Récursion GAUCHE pure — pas de production ε — pas de conflit.
- * Chaque identificateur est inséré avec TYPE_UNKNOWN car le type
- * n'est pas encore connu à ce stade (il sera fixé par `type`).
- * Pour un projet M1, cette approche est standard et acceptée.
- * ------------------------------------------------------------------ */
+
 liste_vars
     : T_IDENT
         {
@@ -222,10 +188,6 @@ liste_vars
         }
     ;
 
-/* ------------------------------------------------------------------
- * Déclaration de constante
- *   const Pi : float = 3.14159 ;
- * ------------------------------------------------------------------ */
 decl_constante
     : T_CONST T_IDENT T_COLON T_INTEGER T_EQ_INIT T_CONST_INT T_SEMI
         {
@@ -257,15 +219,10 @@ decl_constante
         { yyerror("Erreur_Syntaxique : declaration de constante malformee"); }
     ;
 
-/* --- Type --- */
 type
     : T_INTEGER { current_type = TYPE_INTEGER; }
     | T_FLOAT   { current_type = TYPE_FLOAT;   }
     ;
-
-/* ================================================================== */
-/*  3. PARTIE INSTRUCTIONS (Run :)                                    */
-/* ================================================================== */
 
 partie_instructions
     : partie_instructions instruction
@@ -283,11 +240,6 @@ instruction
         { yyerror("Erreur_Syntaxique : instruction invalide"); }
     ;
 
-/* ------------------------------------------------------------------
- * Affectation
- *   A <- expression ;
- *   B[5] <- expression ;
- * ------------------------------------------------------------------ */
 affectation
     : T_IDENT T_ASSIGN expression T_SEMI
         {
@@ -315,10 +267,6 @@ affectation
         }
     ;
 
-/* ------------------------------------------------------------------
- * Condition
- *   if (condition) then: { ... } else { ... } endIf;
- * ------------------------------------------------------------------ */
 condition
     : T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON
       T_LBRACE partie_instructions T_RBRACE
