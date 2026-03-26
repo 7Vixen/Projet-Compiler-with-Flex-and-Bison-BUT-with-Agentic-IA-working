@@ -98,11 +98,11 @@ typedef union YYSTYPE
 {
 
 /* Line 1676 of yacc.c  */
-#line 52 "syntaxic.y"
+#line 51 "syntaxic.y"
 
     int        int_val;
     float      float_val;
-    char      *str_val;
+    char      *str_val;   /* identificateur ou temporaire alloué par strdup */
     DataType   dtype;
 
 
@@ -131,4 +131,3 @@ typedef struct YYLTYPE
 #endif
 
 extern YYLTYPE yylloc;
-

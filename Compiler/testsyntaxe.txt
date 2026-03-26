@@ -1,0 +1,28 @@
+BeginProject test_prog ;
+Setup :
+    define ma_variable : integer = 10 ;
+    define float_val : float ;
+    const max_val : integer = 42767 ;
+
+Run :
+{
+    ma_variable <- 120 ;
+
+    if (ma_variable >= 100) then: {
+        out("Alerte Vitesse Elevee") ;
+    } else {
+        out("Vitesse Normale") ;
+    } endIf ;
+
+    for i in 1 to 10 {
+        ma_variable <- ma_variable + 1 ;
+    } endfor ;
+
+    loop while (ma_variable < 200) {
+        ma_variable <- ma_variable + 1 ;
+    } endloop ;
+
+    in(float_val) ;
+    out("Valeur : ", float_val) ;
+}
+EndProject ;
