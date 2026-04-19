@@ -63,13 +63,14 @@ CHAINE      \"[^\"]*\"
 "while"                 { return T_WHILE;        }
 "endloop"               { return T_ENDLOOP;      }
 "for"                   { return T_FOR;          }
-"in"                    { return T_IN;           }
+"input"                 { return T_INPUT;        }
+"in"                    { return T_FOR_IN;       }
 "to"                    { return T_TO;           }
 "endfor"                { return T_ENDFOR;       }
 "AND"                   { return T_AND;          }
 "OR"                    { return T_OR;           }
 "NON"                   { return T_NON;          }
-"out"                   { return T_OUT;          }
+"output"                { return T_OUT;          }
 
 
  /*  3. IDENTIFICATEURS                                           */
@@ -116,6 +117,11 @@ CHAINE      \"[^\"]*\"
                         }
 {ENTIER}                {
                             yylval.int_val = atoi(yytext);
+                            if (yylval.int_val < -32768 || yylval.int_val > 32767) {
+                                fprintf(stderr,
+                                    "Erreur_Lexicale, ligne %d, colonne %d, entite : '%s' — constante entiere hors bornes [-32768, 32767]\n",
+                                    yylineno, yycolumn - (int)yyleng, yytext);
+                            }
                             return T_CONST_INT;
                         }
 {CHAINE}                {
@@ -151,7 +157,7 @@ CHAINE      \"[^\"]*\"
 ")"                     { return T_RPAREN; }
 ","                     { return T_COMMA;  }
 [ \t\r]+                { /* ignorer les espaces / tabulations */ }
-\n                      { yycolumn = 1; /* yylineno incrémenté par l'option */ }
+\n                      { yycolumn = 1; /* yylineno incrmenté par l'optio */ }
 
 .                       {
                             fprintf(stderr,

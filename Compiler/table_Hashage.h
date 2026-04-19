@@ -109,4 +109,12 @@ void         st_print  (const SymbolTable *st);
 /** Libère toute la mémoire allouée par la table. */
 void         st_free   (SymbolTable *st);
 
+/* ------------------------------------------------------------------ */
+/*  ExprInfo — propagation du type dans les expressions (syntaxic.y)    */
+/* ------------------------------------------------------------------ */
+typedef struct {
+    char    *place;    /* nom du temporaire ou litteral */
+    DataType type;     /* type resolu de l'expression   */
+} ExprInfo;
+
 #endif /* TABLE_HASHAGE_H */

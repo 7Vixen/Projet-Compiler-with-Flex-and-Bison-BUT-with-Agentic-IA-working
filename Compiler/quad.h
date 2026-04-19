@@ -23,7 +23,7 @@ typedef enum {
     QOP_DIV,    /* /   */
 
     /* Affectation */
-    QOP_ASSIGN, /* := */
+    QOP_ASSIGN, /* = */
 
     /* Accès tableau */
     QOP_ARR_READ,  /* result = arr[index]  */
@@ -42,13 +42,15 @@ typedef enum {
     QOP_OR,
     QOP_NOT,
 
-    /* Sauts */
-    QOP_JMP,        /* saut inconditionnel */
-    QOP_JF,         /* jump if false       */
-    QOP_JT,         /* jump if true        */
+    /* Branchements — nouveau formalisme (BZ/BR + backpatching) */
+    QOP_BZ,         /* Branch if Zero  : saut conditionnel (si faux)  */
+    QOP_BR,         /* Branch          : saut inconditionnel          */
 
-    /* Label */
-    QOP_LABEL,
+    /* Anciens opcodes — conservés pour compatibilité Optimizer/CodeGen */
+    QOP_JMP,        /* saut inconditionnel (OBSOLETE — ne plus générer) */
+    QOP_JF,         /* jump if false       (OBSOLETE — ne plus générer) */
+    QOP_JT,         /* jump if true        (OBSOLETE — ne plus générer) */
+    QOP_LABEL,      /* label               (OBSOLETE — ne plus générer) */
 
     /* I/O */
     QOP_IN,
@@ -76,7 +78,7 @@ typedef struct {
     Quad   quads[MAX_QUADS];
     int    count;
     int    temp_count;   /* compteur de variables temporaires */
-    int    label_count;  /* compteur de labels                */
+    int    label_count;  /* conservé pour compatibilité       */
 } QuadTable;
 
 /* ------------------------------------------------------------------ */
@@ -89,11 +91,12 @@ void qt_init(QuadTable *qt);
 /** Génère un nouveau nom de temporaire (t0, t1, …). */
 char *qt_new_temp(QuadTable *qt);
 
-/** Génère un nouveau label (L0, L1, …). */
+/** Génère un nouveau label (L0, L1, …) — conservé pour compatibilité. */
 char *qt_new_label(QuadTable *qt);
 
 /**
  * Émet un quadruplet et retourne son index.
+ * Les champs NULL sont remplacés par "vide".
  */
 int qt_emit(QuadTable *qt, QOpcode op,
             const char *arg1, const char *arg2, const char *result);
@@ -101,7 +104,10 @@ int qt_emit(QuadTable *qt, QOpcode op,
 /** Modifie le champ result d'un quadruplet existant (backpatching). */
 void qt_patch(QuadTable *qt, int idx, const char *result);
 
-/** Affiche tous les quadruplets (debug / rapport). */
+/** Modifie le champ arg1 d'un quadruplet existant (backpatching BZ/BR). */
+void qt_patch_arg1(QuadTable *qt, int idx, const char *arg1);
+
+/** Affiche tous les quadruplets au format : Index - ( Op , Arg1 , Arg2 , Résultat ). */
 void qt_print(const QuadTable *qt);
 
 /** Libère les ressources (chaînes allouées). */
@@ -110,4 +116,4 @@ void qt_free(QuadTable *qt);
 /** Retourne le nom de l'opérateur en chaîne lisible. */
 const char *qop_str(QOpcode op);
 
-#endif 
+#endif

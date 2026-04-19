@@ -1,12 +1,15 @@
 ; ============================================================
-;  Code assembleur 8086 (NASM) généré par ProLang Compiler
-;  Master 1 USTHB 2025/2026
+;  Code assembleur 8086 (NASM) genere par ProLang Compiler
+;  
 ; ============================================================
 bits 16
 org  100h
 
 section .data
-    max_val          dw 42767
+    i                dw 1
+    max_val          dw 4767
+    ma_variable      dw 10
+    float_val        dw 34  ; float approx
     _newline        db 0Dh, 0Ah, '$'
 
     str_0            db "Alerte Vitesse Elevee", '$'
@@ -14,8 +17,6 @@ section .data
     str_2            db "Valeur : ", '$'
 
 section .bss
-    ma_variable      resw 1
-    float_val        resw 1
     t0               resw 1
     t1               resw 1
     t2               resw 1
@@ -33,95 +34,108 @@ _start:
     mov  ds, ax
     mov  es, ax
 
-    ; [  0] :=       42767          -              max_val       
-    mov  ax, 42767
+    ; [  0] =        10             vide           ma_variable   
+    mov  ax, 10
+    mov  [ma_variable], ax
+    ; [  1] =        34.8           vide           float_val     
+    mov  ax, 34
+    mov  [float_val], ax
+    ; [  2] =        1              vide           i             
+    mov  ax, 1
+    mov  [i], ax
+    ; [  3] =        4767           vide           max_val       
+    mov  ax, 4767
     mov  [max_val], ax
-    ; [  1] :=       120            -              ma_variable   
+    ; [  4] =        120            vide           ma_variable   
     mov  ax, 120
     mov  [ma_variable], ax
-    ; [  2] >=       ma_variable    100            t0            
+    ; [  5] >=       ma_variable    100            t0            
     mov  ax, [ma_variable]
     mov  bx, 100
     cmp  ax, bx
     setge al
     movzx ax, al
     mov  [t0], ax
-    ; [  3] JF       t0             -              L0            
-    mov  ax, [t0]
-    test ax, ax
-    jz   L0
-    ; [  4] OUT_S    Alerte Vitesse Elevee -              -             
+    ; [  6] BZ       9              t0             vide          
+    ; ??? quadruplet non géré: BZ
+    ; [  7] OUT_S    Alerte Vitesse Elevee vide           vide          
     ; OUT_STR(Alerte Vitesse Elevee)
     mov  ah, 09h
     mov  dx, Alerte Vitesse Elevee
     int  21h
-    ; [  5] OUT_S    Vitesse Normale -              -             
+    ; [  8] BR       10             vide           vide          
+    ; ??? quadruplet non géré: BR
+    ; [  9] OUT_S    Vitesse Normale vide           vide          
     ; OUT_STR(Vitesse Normale)
     mov  ah, 09h
     mov  dx, Vitesse Normale
     int  21h
-    ; [  6] :=       1              -              i             
+    ; [ 10] =        1              vide           i             
     mov  ax, 1
     mov  [i], ax
-    ; [  7] LABEL    L1             -              -             
-L1:
-    ; [  8] +        ma_variable    1              t1            
+    ; [ 11] +        ma_variable    1              t1            
     mov  ax, [ma_variable]
     mov  bx, 1
     add  ax, bx
     mov  [t1], ax
-    ; [  9] :=       t1             -              ma_variable   
+    ; [ 12] =        t1             vide           ma_variable   
     mov  ax, [t1]
     mov  [ma_variable], ax
-    ; [ 10] +        i              1              t2            
+    ; [ 13] +        i              1              t2            
     mov  ax, [i]
     mov  bx, 1
     add  ax, bx
     mov  [t2], ax
-    ; [ 11] :=       t2             -              i             
+    ; [ 14] =        t2             vide           i             
     mov  ax, [t2]
     mov  [i], ax
-    ; [ 12] <=       i              10             t3            
+    ; [ 15] <=       i              10             t3            
     mov  ax, [i]
     mov  bx, 10
     cmp  ax, bx
     setle al
     movzx ax, al
     mov  [t3], ax
-    ; [ 13] LABEL    L2             -              -             
-L2:
-    ; [ 14] <        ma_variable    200            t4            
+    ; [ 16] BZ       18             t3             vide          
+    ; ??? quadruplet non géré: BZ
+    ; [ 17] BR       11             vide           vide          
+    ; ??? quadruplet non géré: BR
+    ; [ 18] <        ma_variable    200            t4            
     mov  ax, [ma_variable]
     mov  bx, 200
     cmp  ax, bx
     setl al
     movzx ax, al
     mov  [t4], ax
-    ; [ 15] +        ma_variable    1              t5            
+    ; [ 19] BZ       23             t4             vide          
+    ; ??? quadruplet non géré: BZ
+    ; [ 20] +        ma_variable    1              t5            
     mov  ax, [ma_variable]
     mov  bx, 1
     add  ax, bx
     mov  [t5], ax
-    ; [ 16] :=       t5             -              ma_variable   
+    ; [ 21] =        t5             vide           ma_variable   
     mov  ax, [t5]
     mov  [ma_variable], ax
-    ; [ 17] IN       -              -              float_val     
+    ; [ 22] BR       18             vide           vide          
+    ; ??? quadruplet non géré: BR
+    ; [ 23] IN       vide           vide           float_val     
     ; IN(float_val)
     mov  ah, 01h
     int  21h
     sub  al, '0'
     movzx ax, al
     mov  [float_val], ax
-    ; [ 18] OUT_S    Valeur :       -              -             
+    ; [ 24] OUT_S    Valeur :       vide           vide          
     ; OUT_STR(Valeur : )
     mov  ah, 09h
     mov  dx, Valeur : 
     int  21h
-    ; [ 19] OUT_V    float_val      -              -             
+    ; [ 25] OUT_V    float_val      vide           vide          
     ; OUT_VAR(float_val)
     mov  ax, [float_val]
     call _print_int
-    ; [ 20] HALT     -              -              -             
+    ; [ 26] HALT     vide           vide           vide          
     mov  ah, 4Ch
     xor  al, al
     int  21h

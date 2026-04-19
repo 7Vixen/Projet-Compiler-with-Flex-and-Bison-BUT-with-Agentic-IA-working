@@ -25,6 +25,8 @@ char *qt_new_temp(QuadTable *qt) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Conservé pour compatibilité — ne plus utiliser dans les nouvelles   */
+/* générations de quadruplets.                                         */
 char *qt_new_label(QuadTable *qt) {
     int n = qt->label_count++;
     snprintf(label_buf[n % MAX_TEMPS], MAX_ARG_LEN, "L%d", n);
@@ -41,9 +43,9 @@ int qt_emit(QuadTable *qt, QOpcode op,
     }
     int idx = qt->count++;
     qt->quads[idx].opcode = op;
-    strncpy(qt->quads[idx].arg1,   arg1   ? arg1   : "-", MAX_ARG_LEN - 1);
-    strncpy(qt->quads[idx].arg2,   arg2   ? arg2   : "-", MAX_ARG_LEN - 1);
-    strncpy(qt->quads[idx].result, result ? result : "-", MAX_ARG_LEN - 1);
+    strncpy(qt->quads[idx].arg1,   arg1   ? arg1   : "vide", MAX_ARG_LEN - 1);
+    strncpy(qt->quads[idx].arg2,   arg2   ? arg2   : "vide", MAX_ARG_LEN - 1);
+    strncpy(qt->quads[idx].result, result ? result : "vide", MAX_ARG_LEN - 1);
     return idx;
 }
 
@@ -54,13 +56,19 @@ void qt_patch(QuadTable *qt, int idx, const char *result) {
 }
 
 /* ------------------------------------------------------------------ */
+void qt_patch_arg1(QuadTable *qt, int idx, const char *arg1) {
+    if (idx < 0 || idx >= qt->count) return;
+    strncpy(qt->quads[idx].arg1, arg1, MAX_ARG_LEN - 1);
+}
+
+/* ------------------------------------------------------------------ */
 const char *qop_str(QOpcode op) {
     switch (op) {
         case QOP_ADD:       return "+";
         case QOP_SUB:       return "-";
         case QOP_MUL:       return "*";
         case QOP_DIV:       return "/";
-        case QOP_ASSIGN:    return ":=";
+        case QOP_ASSIGN:    return "=";
         case QOP_ARR_READ:  return "ARR_R";
         case QOP_ARR_WRITE: return "ARR_W";
         case QOP_LT:        return "<";
@@ -72,6 +80,9 @@ const char *qop_str(QOpcode op) {
         case QOP_AND:       return "AND";
         case QOP_OR:        return "OR";
         case QOP_NOT:       return "NOT";
+        case QOP_BZ:        return "BZ";
+        case QOP_BR:        return "BR";
+        /* Anciens opcodes (conservés pour Optimizer/CodeGen) */
         case QOP_JMP:       return "JMP";
         case QOP_JF:        return "JF";
         case QOP_JT:        return "JT";
@@ -91,12 +102,9 @@ void qt_print(const QuadTable *qt) {
     printf("  CODE INTERMEDIAIRE (quadruplets) — ProLang\n");
     printf("  Total : %d quadruplet(s)\n", qt->count);
     printf("========================================\n");
-    printf("%-6s %-8s %-14s %-14s %-14s\n",
-           "Index", "Op", "Arg1", "Arg2", "Résultat");
-    printf("------------------------------------------------------------------\n");
     for (i = 0; i < qt->count; i++) {
         const Quad *q = &qt->quads[i];
-        printf("%-6d %-8s %-14s %-14s %-14s\n",
+        printf("%d - ( %s , %s , %s , %s )\n",
                i, qop_str(q->opcode), q->arg1, q->arg2, q->result);
     }
     printf("========================================\n\n");

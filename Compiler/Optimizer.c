@@ -1,10 +1,3 @@
-/*
- * optimizer.c
- * ===========
- * Passes d'optimisation du code intermédiaire.
- * ProLang Compiler — Master 1 USTHB 2025/2026
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -123,7 +116,7 @@ int opt_run(QuadTable *qt) {
     int pass, changed;
     int max_passes = 10;
 
-    printf("[Optimiseur] Début de l'optimisation (%d quadruplets)\n", qt->count);
+    printf("[Optimiseur] Debut de l'optimisation (%d quadruplets)\n", qt->count);
 
     for (pass = 0; pass < max_passes; pass++) {
         changed  = opt_constant_folding(qt);

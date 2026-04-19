@@ -1,0 +1,44 @@
+BeginProject test_semantique ;
+Setup :
+    define ma_variable : integer = 10 ;
+    define float_val : float = 12.5 ;
+    define i : integer = 1 ;
+    define tab : [integer ; 5] ;
+    const max_val : integer = 30767 ;
+
+Run :
+{
+    ma_variable <- 120 ;
+
+    if (ma_variable >= 100) then: {
+        output("Alerte Vitesse Elevee") ;
+    } else {
+        output("Vitesse Normale") ;
+    } endIf ;
+
+    for i in 1 to 10 {
+        ma_variable <- ma_variable + 1 ;
+    } endfor ;
+
+    loop while (ma_variable < 200) {
+        ma_variable <- ma_variable + 1 ;
+    } endloop ;
+
+    input(float_val) ;
+    output("Valeur : ", float_val) ;
+
+    %% ---- Tests erreurs semantiques ----
+
+    %%  Division par zero
+    ma_variable <- ma_variable / 0 ;
+
+    %% Incompatibilite de types (integer <- float)
+    ma_variable <- 12.5 ;
+
+    %% Incompatibilite de types dans operation (integer + float)
+    ma_variable <- ma_variable + 3.14 ;
+
+    %% 4. Indice tableau flottant
+    tab[2.5] <- 42 ;
+}
+EndProject ;

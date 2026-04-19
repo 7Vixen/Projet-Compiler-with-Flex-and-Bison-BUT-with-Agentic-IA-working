@@ -97,6 +97,22 @@ static void report_error(const char *type, int line, int col, const char *entity
 
 static DataType current_type = TYPE_UNKNOWN;
 
+/* --- Liste temporaire des variables en attente de type --- */
+#define MAX_PENDING_VARS 64
+static char pending_vars[MAX_PENDING_VARS][MAX_NAME_LEN];
+static int  pending_count = 0;
+
+static void pending_reset(void) { pending_count = 0; }
+static void pending_add(const char *name) {
+    if (pending_count < MAX_PENDING_VARS) {
+        strncpy(pending_vars[pending_count], name, MAX_NAME_LEN - 1);
+        pending_vars[pending_count][MAX_NAME_LEN - 1] = '\0';
+        pending_count++;
+    }
+}
+
+/* ExprInfo est defini dans table_Hashage.h */
+
 /* Helper : new temp as string (static buffer) */
 static char _tmp_buf[MAX_ARG_LEN];
 static char *new_temp(void) {
@@ -104,13 +120,24 @@ static char *new_temp(void) {
     strncpy(_tmp_buf, t, MAX_ARG_LEN - 1);
     return _tmp_buf;
 }
-static char *new_label(void) {
-    return qt_new_label(&quadtable);
+
+/* Helper : resoudre le type d'une operation binaire (mode strict) */
+static DataType check_binop_types(DataType left, DataType right,
+                                   int line, int col, const char *op) {
+    if (left == TYPE_UNKNOWN || right == TYPE_UNKNOWN)
+        return TYPE_UNKNOWN;
+    if (left != right) {
+        fprintf(stderr,
+            "Erreur_Semantique : incompatibilite de types dans l operation '%s'"
+            " (integer vs float), ligne %d, colonne %d\n", op, line, col);
+        return TYPE_UNKNOWN;
+    }
+    return left;
 }
 
 
 /* Line 189 of yacc.c  */
-#line 114 "syntaxic.tab.c"
+#line 141 "syntaxic.tab.c"
 
 /* Enabling traces.  */
 #ifndef YYDEBUG
@@ -153,39 +180,40 @@ static char *new_label(void) {
      T_WHILE = 271,
      T_ENDLOOP = 272,
      T_FOR = 273,
-     T_IN = 274,
+     T_FOR_IN = 274,
      T_TO = 275,
      T_ENDFOR = 276,
-     T_AND = 277,
-     T_OR = 278,
-     T_NON = 279,
-     T_OUT = 280,
-     T_IDENT = 281,
-     T_STRING = 282,
-     T_CONST_INT = 283,
-     T_CONST_FLOAT = 284,
-     T_ASSIGN = 285,
-     T_EQ_INIT = 286,
-     T_LE = 287,
-     T_GE = 288,
-     T_EQ = 289,
-     T_NEQ = 290,
-     T_LT = 291,
-     T_GT = 292,
-     T_PLUS = 293,
-     T_MINUS = 294,
-     T_MUL = 295,
-     T_DIV = 296,
-     T_SEMI = 297,
-     T_COLON = 298,
-     T_PIPE = 299,
-     T_LBRACE = 300,
-     T_RBRACE = 301,
-     T_LBRACK = 302,
-     T_RBRACK = 303,
-     T_LPAREN = 304,
-     T_RPAREN = 305,
-     T_COMMA = 306
+     T_INPUT = 277,
+     T_AND = 278,
+     T_OR = 279,
+     T_NON = 280,
+     T_OUT = 281,
+     T_IDENT = 282,
+     T_STRING = 283,
+     T_CONST_INT = 284,
+     T_CONST_FLOAT = 285,
+     T_ASSIGN = 286,
+     T_EQ_INIT = 287,
+     T_LE = 288,
+     T_GE = 289,
+     T_EQ = 290,
+     T_NEQ = 291,
+     T_LT = 292,
+     T_GT = 293,
+     T_PLUS = 294,
+     T_MINUS = 295,
+     T_MUL = 296,
+     T_DIV = 297,
+     T_SEMI = 298,
+     T_COLON = 299,
+     T_PIPE = 300,
+     T_LBRACE = 301,
+     T_RBRACE = 302,
+     T_LBRACK = 303,
+     T_RBRACK = 304,
+     T_LPAREN = 305,
+     T_RPAREN = 306,
+     T_COMMA = 307
    };
 #endif
 
@@ -196,17 +224,18 @@ typedef union YYSTYPE
 {
 
 /* Line 214 of yacc.c  */
-#line 51 "syntaxic.y"
+#line 78 "syntaxic.y"
 
     int        int_val;
     float      float_val;
-    char      *str_val;   /* identificateur ou temporaire alloué par strdup */
+    char      *str_val;   /* identificateur ou temporaire alloue par strdup */
     DataType   dtype;
+    ExprInfo   expr;      /* expression avec type propage */
 
 
 
 /* Line 214 of yacc.c  */
-#line 210 "syntaxic.tab.c"
+#line 239 "syntaxic.tab.c"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
@@ -231,7 +260,7 @@ typedef struct YYLTYPE
 
 
 /* Line 264 of yacc.c  */
-#line 235 "syntaxic.tab.c"
+#line 264 "syntaxic.tab.c"
 
 #ifdef short
 # undef short
@@ -448,20 +477,20 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  4
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   223
+#define YYLAST   216
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  52
+#define YYNTOKENS  53
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  25
+#define YYNNTS  26
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  61
+#define YYNRULES  62
 /* YYNRULES -- Number of states.  */
-#define YYNSTATES  172
+#define YYNSTATES  173
 
 /* YYTRANSLATE(YYLEX) -- Bison symbol number corresponding to YYLEX.  */
 #define YYUNDEFTOK  2
-#define YYMAXUTOK   306
+#define YYMAXUTOK   307
 
 #define YYTRANSLATE(YYX)						\
   ((unsigned int) (YYX) <= YYMAXUTOK ? yytranslate[YYX] : YYUNDEFTOK)
@@ -499,7 +528,7 @@ static const yytype_uint8 yytranslate[] =
       15,    16,    17,    18,    19,    20,    21,    22,    23,    24,
       25,    26,    27,    28,    29,    30,    31,    32,    33,    34,
       35,    36,    37,    38,    39,    40,    41,    42,    43,    44,
-      45,    46,    47,    48,    49,    50,    51
+      45,    46,    47,    48,    49,    50,    51,    52
 };
 
 #if YYDEBUG
@@ -510,54 +539,54 @@ static const yytype_uint16 yyprhs[] =
        0,     0,     3,    17,    20,    21,    23,    25,    31,    39,
       47,    57,    59,    63,    71,    79,    82,    84,    86,    89,
       90,    92,    94,    96,    98,   100,   102,   105,   110,   118,
-     119,   120,   138,   139,   151,   152,   165,   167,   169,   175,
-     181,   183,   187,   189,   191,   195,   199,   203,   207,   211,
-     213,   218,   220,   222,   226,   230,   234,   238,   242,   246,
-     252,   258
+     119,   120,   138,   139,   140,   153,   154,   167,   169,   171,
+     177,   183,   185,   189,   191,   193,   197,   201,   205,   209,
+     213,   215,   220,   222,   224,   228,   232,   236,   240,   244,
+     248,   254,   260
 };
 
 /* YYRHS -- A `-1'-separated list of the rules' RHS.  */
 static const yytype_int8 yyrhs[] =
 {
-      53,     0,    -1,     3,    26,    42,     5,    43,    54,     6,
-      43,    45,    60,    46,     4,    42,    -1,    54,    55,    -1,
-      -1,    56,    -1,    58,    -1,     7,    57,    43,    59,    42,
-      -1,     7,    57,    43,    59,    31,    28,    42,    -1,     7,
-      57,    43,    59,    31,    29,    42,    -1,     7,    57,    43,
-      47,    59,    42,    28,    48,    42,    -1,    26,    -1,    57,
-      44,    26,    -1,     8,    26,    43,     9,    31,    28,    42,
-      -1,     8,    26,    43,    10,    31,    29,    42,    -1,     1,
-      42,    -1,     9,    -1,    10,    -1,    60,    61,    -1,    -1,
-      62,    -1,    63,    -1,    66,    -1,    68,    -1,    71,    -1,
-      72,    -1,     1,    42,    -1,    26,    30,    75,    42,    -1,
-      26,    47,    75,    48,    30,    75,    42,    -1,    -1,    -1,
-      11,    49,    76,    50,    12,    43,    45,    64,    60,    46,
-      13,    65,    45,    60,    46,    14,    42,    -1,    -1,    15,
-      16,    67,    49,    76,    50,    45,    60,    46,    17,    42,
-      -1,    -1,    18,    26,    19,    70,    20,    70,    45,    69,
-      60,    46,    21,    42,    -1,    28,    -1,    26,    -1,    19,
-      49,    26,    50,    42,    -1,    25,    49,    73,    50,    42,
-      -1,    74,    -1,    73,    51,    74,    -1,    27,    -1,    26,
-      -1,    75,    38,    75,    -1,    75,    39,    75,    -1,    75,
-      40,    75,    -1,    75,    41,    75,    -1,    49,    75,    50,
-      -1,    26,    -1,    26,    47,    75,    48,    -1,    28,    -1,
-      29,    -1,    75,    37,    75,    -1,    75,    36,    75,    -1,
-      75,    33,    75,    -1,    75,    32,    75,    -1,    75,    34,
-      75,    -1,    75,    35,    75,    -1,    49,    76,    22,    76,
-      50,    -1,    49,    76,    23,    76,    50,    -1,    24,    49,
-      76,    50,    -1
+      54,     0,    -1,     3,    27,    43,     5,    44,    55,     6,
+      44,    46,    61,    47,     4,    43,    -1,    55,    56,    -1,
+      -1,    57,    -1,    59,    -1,     7,    58,    44,    60,    43,
+      -1,     7,    58,    44,    60,    32,    29,    43,    -1,     7,
+      58,    44,    60,    32,    30,    43,    -1,     7,    58,    44,
+      48,    60,    43,    29,    49,    43,    -1,    27,    -1,    58,
+      45,    27,    -1,     8,    27,    44,     9,    32,    29,    43,
+      -1,     8,    27,    44,    10,    32,    30,    43,    -1,     1,
+      43,    -1,     9,    -1,    10,    -1,    61,    62,    -1,    -1,
+      63,    -1,    64,    -1,    67,    -1,    70,    -1,    73,    -1,
+      74,    -1,     1,    43,    -1,    27,    31,    77,    43,    -1,
+      27,    48,    77,    49,    31,    77,    43,    -1,    -1,    -1,
+      11,    50,    78,    51,    12,    44,    46,    65,    61,    47,
+      13,    66,    46,    61,    47,    14,    43,    -1,    -1,    -1,
+      15,    16,    68,    50,    78,    51,    69,    46,    61,    47,
+      17,    43,    -1,    -1,    18,    27,    19,    72,    20,    72,
+      46,    71,    61,    47,    21,    43,    -1,    29,    -1,    27,
+      -1,    22,    50,    27,    51,    43,    -1,    26,    50,    75,
+      51,    43,    -1,    76,    -1,    75,    52,    76,    -1,    28,
+      -1,    27,    -1,    77,    39,    77,    -1,    77,    40,    77,
+      -1,    77,    41,    77,    -1,    77,    42,    77,    -1,    50,
+      77,    51,    -1,    27,    -1,    27,    48,    77,    49,    -1,
+      29,    -1,    30,    -1,    77,    38,    77,    -1,    77,    37,
+      77,    -1,    77,    34,    77,    -1,    77,    33,    77,    -1,
+      77,    35,    77,    -1,    77,    36,    77,    -1,    50,    78,
+      23,    78,    51,    -1,    50,    78,    24,    78,    51,    -1,
+      25,    50,    78,    51,    -1
 };
 
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint16 yyrline[] =
 {
-       0,    89,    89,   130,   131,   135,   136,   140,   143,   151,
-     154,   159,   171,   186,   202,   217,   222,   223,   231,   232,
-     236,   237,   238,   239,   240,   241,   242,   248,   262,   281,
-     294,   279,   304,   303,   323,   321,   354,   360,   372,   386,
-     390,   391,   395,   400,   417,   424,   431,   438,   445,   447,
-     455,   469,   475,   488,   494,   500,   506,   512,   518,   524,
-     530,   536
+       0,   119,   119,   160,   161,   165,   166,   170,   181,   203,
+     225,   242,   255,   271,   287,   302,   307,   308,   316,   317,
+     321,   322,   323,   324,   325,   326,   327,   333,   358,   392,
+     403,   390,   425,   430,   424,   454,   452,   491,   497,   509,
+     523,   527,   528,   532,   537,   554,   564,   574,   584,   602,
+     604,   613,   632,   639,   653,   660,   667,   674,   681,   688,
+     695,   701,   707
 };
 #endif
 
@@ -569,15 +598,15 @@ static const char *const yytname[] =
   "$end", "error", "$undefined", "T_BEGINPROJECT", "T_ENDPROJECT",
   "T_SETUP", "T_RUN", "T_DEFINE", "T_CONST", "T_INTEGER", "T_FLOAT",
   "T_IF", "T_THEN", "T_ELSE", "T_ENDIF", "T_LOOP", "T_WHILE", "T_ENDLOOP",
-  "T_FOR", "T_IN", "T_TO", "T_ENDFOR", "T_AND", "T_OR", "T_NON", "T_OUT",
-  "T_IDENT", "T_STRING", "T_CONST_INT", "T_CONST_FLOAT", "T_ASSIGN",
-  "T_EQ_INIT", "T_LE", "T_GE", "T_EQ", "T_NEQ", "T_LT", "T_GT", "T_PLUS",
-  "T_MINUS", "T_MUL", "T_DIV", "T_SEMI", "T_COLON", "T_PIPE", "T_LBRACE",
-  "T_RBRACE", "T_LBRACK", "T_RBRACK", "T_LPAREN", "T_RPAREN", "T_COMMA",
-  "$accept", "programme", "partie_declarations", "declaration",
+  "T_FOR", "T_FOR_IN", "T_TO", "T_ENDFOR", "T_INPUT", "T_AND", "T_OR",
+  "T_NON", "T_OUT", "T_IDENT", "T_STRING", "T_CONST_INT", "T_CONST_FLOAT",
+  "T_ASSIGN", "T_EQ_INIT", "T_LE", "T_GE", "T_EQ", "T_NEQ", "T_LT", "T_GT",
+  "T_PLUS", "T_MINUS", "T_MUL", "T_DIV", "T_SEMI", "T_COLON", "T_PIPE",
+  "T_LBRACE", "T_RBRACE", "T_LBRACK", "T_RBRACK", "T_LPAREN", "T_RPAREN",
+  "T_COMMA", "$accept", "programme", "partie_declarations", "declaration",
   "decl_define", "liste_vars", "decl_constante", "type",
-  "partie_instructions", "instruction", "affectation", "condition", "$@1",
-  "$@2", "boucle_while", "$@3", "boucle_for", "$@4", "borne_for",
+  "partie_instructions", "instruction", "affectation", "condition", "@1",
+  "@2", "boucle_while", "@3", "@4", "boucle_for", "@5", "borne_for",
   "lecture", "ecriture", "liste_out", "elem_out", "expression",
   "condition_expr", 0
 };
@@ -593,20 +622,20 @@ static const yytype_uint16 yytoknum[] =
      275,   276,   277,   278,   279,   280,   281,   282,   283,   284,
      285,   286,   287,   288,   289,   290,   291,   292,   293,   294,
      295,   296,   297,   298,   299,   300,   301,   302,   303,   304,
-     305,   306
+     305,   306,   307
 };
 # endif
 
 /* YYR1[YYN] -- Symbol number of symbol that rule YYN derives.  */
 static const yytype_uint8 yyr1[] =
 {
-       0,    52,    53,    54,    54,    55,    55,    56,    56,    56,
-      56,    57,    57,    58,    58,    58,    59,    59,    60,    60,
-      61,    61,    61,    61,    61,    61,    61,    62,    62,    64,
-      65,    63,    67,    66,    69,    68,    70,    70,    71,    72,
-      73,    73,    74,    74,    75,    75,    75,    75,    75,    75,
-      75,    75,    75,    76,    76,    76,    76,    76,    76,    76,
-      76,    76
+       0,    53,    54,    55,    55,    56,    56,    57,    57,    57,
+      57,    58,    58,    59,    59,    59,    60,    60,    61,    61,
+      62,    62,    62,    62,    62,    62,    62,    63,    63,    65,
+      66,    64,    68,    69,    67,    71,    70,    72,    72,    73,
+      74,    75,    75,    76,    76,    77,    77,    77,    77,    77,
+      77,    77,    77,    77,    78,    78,    78,    78,    78,    78,
+      78,    78,    78
 };
 
 /* YYR2[YYN] -- Number of symbols composing right hand side of rule YYN.  */
@@ -615,10 +644,10 @@ static const yytype_uint8 yyr2[] =
        0,     2,    13,     2,     0,     1,     1,     5,     7,     7,
        9,     1,     3,     7,     7,     2,     1,     1,     2,     0,
        1,     1,     1,     1,     1,     1,     2,     4,     7,     0,
-       0,    17,     0,    11,     0,    12,     1,     1,     5,     5,
-       1,     3,     1,     1,     3,     3,     3,     3,     3,     1,
-       4,     1,     1,     3,     3,     3,     3,     3,     3,     5,
-       5,     4
+       0,    17,     0,     0,    12,     0,    12,     1,     1,     5,
+       5,     1,     3,     1,     1,     3,     3,     3,     3,     3,
+       1,     4,     1,     1,     3,     3,     3,     3,     3,     3,
+       5,     5,     4
 };
 
 /* YYDEFACT[STATE-NAME] -- Default rule to reduce with in state
@@ -632,59 +661,59 @@ static const yytype_uint8 yydefact[] =
       12,     0,     0,     0,     0,     0,     0,     0,     0,     0,
        0,    18,    20,    21,    22,    23,    24,    25,     0,     0,
        7,     0,     0,    26,     0,    32,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,    49,    51,
-      52,     0,     0,     0,     0,     0,     0,    43,    42,     0,
-      40,     0,     0,     0,     2,     0,     8,     9,    13,    14,
+       0,     0,     0,     0,     0,     0,     0,     0,    50,    52,
+      53,     0,     0,     0,     0,     0,     0,    44,    43,     0,
+      41,     0,     0,     0,     2,     0,     8,     9,    13,    14,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    37,    36,     0,     0,
-       0,     0,     0,    27,     0,     0,     0,     0,    48,     0,
-       0,    56,    55,    57,    58,    54,    53,    44,    45,    46,
-      47,     0,     0,     0,    38,    39,    41,     0,    10,    61,
-      50,     0,     0,     0,     0,     0,     0,    59,    60,    29,
-      19,    34,    28,    19,     0,    19,     0,     0,     0,     0,
-       0,     0,    30,    33,     0,     0,    35,    19,     0,     0,
-       0,    31
+       0,     0,     0,     0,     0,     0,    38,    37,     0,     0,
+       0,     0,     0,    27,     0,     0,     0,     0,    49,     0,
+       0,    57,    56,    58,    59,    55,    54,    45,    46,    47,
+      48,     0,     0,     0,    39,    40,    42,     0,    10,    62,
+      51,     0,     0,     0,    33,     0,     0,    60,    61,    29,
+       0,    35,    28,    19,    19,    19,     0,     0,     0,     0,
+       0,     0,    30,     0,     0,     0,    34,    36,    19,     0,
+       0,     0,    31
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int16 yydefgoto[] =
 {
       -1,     2,     8,    13,    14,    19,    15,    29,    25,    41,
-      42,    43,   153,   165,    44,    74,    45,   155,   108,    46,
-      47,    79,    80,    72,    73
+      42,    43,   153,   165,    44,    74,   150,    45,   155,   108,
+      46,    47,    79,    80,    72,    73
 };
 
 /* YYPACT[STATE-NUM] -- Index in YYTABLE of the portion describing
    STATE-NUM.  */
-#define YYPACT_NINF -101
+#define YYPACT_NINF -61
 static const yytype_int16 yypact[] =
 {
-       3,    -3,    10,     7,  -101,    53,     8,  -101,    67,    14,
-      20,    83,   138,  -101,  -101,  -101,  -101,    48,  -101,   -25,
-     120,  -101,    -1,   139,    70,     2,  -101,  -101,    92,   -16,
-    -101,   135,   136,   126,   122,   153,   144,   123,   124,   -23,
-     170,  -101,  -101,  -101,  -101,  -101,  -101,  -101,   133,    79,
-    -101,   148,   149,  -101,     5,  -101,   158,   154,    86,   -24,
-     -24,   140,   151,   141,   142,   143,   145,   132,   146,  -101,
-    -101,     5,   112,   147,   150,   -12,   152,  -101,  -101,    74,
-    -101,   -24,   100,    89,  -101,   155,  -101,  -101,  -101,  -101,
-       5,   -24,    82,   137,   -24,   -24,   -24,   -24,   -24,   -24,
-     -24,   -24,   -24,   -24,   174,     5,  -101,  -101,   168,   156,
-     159,    86,    44,  -101,   160,   162,   157,    95,  -101,     5,
-       5,    49,    49,    49,    49,    49,    49,   121,   121,  -101,
-    -101,   163,   161,   -12,  -101,  -101,  -101,   -24,  -101,  -101,
-    -101,   164,   165,   167,   171,   172,   116,  -101,  -101,  -101,
-    -101,  -101,  -101,  -101,    46,  -101,    51,   175,    80,   176,
-     166,   173,  -101,  -101,   177,   178,  -101,  -101,    85,   181,
-     179,  -101
+       3,   -17,    18,   -20,   -61,    43,   -13,   -61,   168,     7,
+       8,    27,    31,   -61,   -61,   -61,   -61,    28,   -61,   -30,
+      33,   -61,    -2,    56,    24,     2,   -61,   -61,    53,   -16,
+     -61,    55,    57,    52,    30,    88,    81,    62,    66,   -22,
+     125,   -61,   -61,   -61,   -61,   -61,   -61,   -61,    99,    37,
+     -61,   106,   111,   -61,    26,   -61,   127,   117,    42,   -25,
+     -25,   102,   128,   139,   140,   141,   142,   136,   143,   -61,
+     -61,    26,   126,   137,   144,    -8,   145,   -61,   -61,    48,
+     -61,   -25,   113,    98,   -61,   146,   -61,   -61,   -61,   -61,
+      26,   -25,    85,    79,   -25,   -25,   -25,   -25,   -25,   -25,
+     -25,   -25,   -25,   -25,   175,    26,   -61,   -61,   169,   147,
+     149,    42,    92,   -61,   162,   154,   148,   109,   -61,    26,
+      26,   131,   131,   131,   131,   131,   131,    65,    65,   -61,
+     -61,   156,   150,    -8,   -61,   -61,   -61,   -25,   -61,   -61,
+     -61,   151,   152,   158,   -61,   159,   138,   -61,   -61,   -61,
+     160,   -61,   -61,   -61,   -61,   -61,    46,    64,    70,   185,
+     190,   187,   -61,   166,   167,   165,   -61,   -61,   -61,    83,
+     198,   170,   -61
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-    -101,  -101,  -101,  -101,  -101,  -101,  -101,   182,  -100,  -101,
-    -101,  -101,  -101,  -101,  -101,  -101,  -101,  -101,    58,  -101,
-    -101,  -101,    94,   -59,   -60
+     -61,   -61,   -61,   -61,   -61,   -61,   -61,   186,   -40,   -61,
+     -61,   -61,   -61,   -61,   -61,   -61,   -61,   -61,   -61,    82,
+     -61,   -61,   -61,   105,   -59,   -60
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]].  What to do in state STATE-NUM.  If
@@ -694,80 +723,78 @@ static const yytype_int16 yypgoto[] =
 #define YYTABLE_NINF -1
 static const yytype_uint8 yytable[] =
 {
-      82,    83,    68,    33,    69,    70,     1,    59,    26,    27,
-       4,    93,    92,    34,   106,    49,   107,    35,    22,    23,
-      36,    37,   112,     3,    60,    81,    50,    38,    39,    67,
-     116,    68,   117,    69,    70,   121,   122,   123,   124,   125,
-     126,   127,   128,   129,   130,   132,    28,    33,    40,     5,
-     154,     7,    33,   156,    71,   158,    16,    34,     6,   141,
-     142,    35,    34,    17,    36,    37,    35,   168,     9,    36,
-      37,    38,    39,    10,    11,    12,    38,    39,   146,    31,
-      32,    33,   100,   101,   102,   103,    33,   100,   101,   102,
-     103,    34,   157,    21,   118,    35,    34,   159,    36,    37,
-      35,    26,    27,    36,    37,    38,    39,    63,    64,    18,
-      38,    39,    77,    78,    94,    95,    96,    97,    98,    99,
-     100,   101,   102,   103,   110,   111,   161,   100,   101,   102,
-     103,   169,   118,   100,   101,   102,   103,   114,   100,   101,
-     102,   103,   113,   140,    94,    95,    96,    97,    98,    99,
-     100,   101,   102,   103,   100,   101,   102,   103,   152,   119,
-     120,   102,   103,    24,    20,    30,    51,    52,    53,    55,
-      56,    54,    57,    58,    61,    62,    65,    75,    66,    85,
-      76,    90,    84,    86,    87,    88,   131,    89,   133,   162,
-     137,   145,   160,    91,   164,   170,     0,   104,   134,   105,
-       0,   135,   109,   115,   138,   136,   143,   139,   163,     0,
-      48,   144,   149,     0,   147,   148,   150,   151,     0,   166,
-       0,   171,     0,   167
+      82,    83,    68,    33,    69,    70,     1,    26,    27,    59,
+       3,    93,    92,    34,    22,    23,    49,    35,     4,   106,
+      36,   107,   112,     5,    37,    81,    60,    50,    38,    39,
+     116,     7,   117,    31,    32,   121,   122,   123,   124,   125,
+     126,   127,   128,   129,   130,   132,    28,    33,     6,    40,
+      16,    67,    17,    68,    18,    69,    70,    34,    20,   141,
+     142,    35,    26,    27,    36,    33,    63,    64,    37,    77,
+      78,    33,    38,    39,    21,    34,    71,    24,   146,    35,
+      54,    34,    36,    30,    33,    35,    37,    51,    36,    52,
+      38,    39,    37,   159,    34,    53,    38,    39,    35,   110,
+     111,    36,   119,   120,    55,    37,   102,   103,    56,    38,
+      39,   160,    57,   156,   157,   158,    58,   161,    94,    95,
+      96,    97,    98,    99,   100,   101,   102,   103,   169,    61,
+     170,   100,   101,   102,   103,    65,   118,   100,   101,   102,
+     103,    66,    62,   118,    76,    84,    75,   114,   100,   101,
+     102,   103,   100,   101,   102,   103,   113,    85,   140,    94,
+      95,    96,    97,    98,    99,   100,   101,   102,   103,     9,
+     100,   101,   102,   103,    10,    11,    12,   100,   101,   102,
+     103,   152,    86,    87,    88,    89,    90,   131,   104,   133,
+     134,    91,   135,   137,   105,   115,   109,   138,   162,   139,
+     143,   144,   147,   148,   149,   151,   154,   163,   164,   166,
+     167,   168,   171,   172,    48,   145,   136
 };
 
-static const yytype_int16 yycheck[] =
+static const yytype_uint8 yycheck[] =
 {
-      59,    60,    26,     1,    28,    29,     3,    30,     9,    10,
-       0,    71,    71,    11,    26,    31,    28,    15,    43,    44,
-      18,    19,    81,    26,    47,    49,    42,    25,    26,    24,
-      90,    26,    91,    28,    29,    94,    95,    96,    97,    98,
-      99,   100,   101,   102,   103,   105,    47,     1,    46,    42,
-     150,    43,     1,   153,    49,   155,    42,    11,     5,   119,
-     120,    15,    11,    43,    18,    19,    15,   167,     1,    18,
-      19,    25,    26,     6,     7,     8,    25,    26,   137,     9,
-      10,     1,    38,    39,    40,    41,     1,    38,    39,    40,
-      41,    11,    46,    45,    50,    15,    11,    46,    18,    19,
-      15,     9,    10,    18,    19,    25,    26,    28,    29,    26,
-      25,    26,    26,    27,    32,    33,    34,    35,    36,    37,
-      38,    39,    40,    41,    50,    51,    46,    38,    39,    40,
-      41,    46,    50,    38,    39,    40,    41,    48,    38,    39,
-      40,    41,    42,    48,    32,    33,    34,    35,    36,    37,
-      38,    39,    40,    41,    38,    39,    40,    41,    42,    22,
-      23,    40,    41,    43,    26,    26,    31,    31,    42,    16,
-      26,    49,    49,    49,     4,    42,    28,    19,    29,    28,
-      26,    49,    42,    42,    42,    42,    12,    42,    20,    13,
-      30,   133,    17,    47,    21,    14,    -1,    50,    42,    49,
-      -1,    42,    50,    48,    42,   111,    43,    50,    42,    -1,
-      28,    50,    45,    -1,    50,    50,    45,    45,    -1,    42,
-      -1,    42,    -1,    45
+      59,    60,    27,     1,    29,    30,     3,     9,    10,    31,
+      27,    71,    71,    11,    44,    45,    32,    15,     0,    27,
+      18,    29,    81,    43,    22,    50,    48,    43,    26,    27,
+      90,    44,    91,     9,    10,    94,    95,    96,    97,    98,
+      99,   100,   101,   102,   103,   105,    48,     1,     5,    47,
+      43,    25,    44,    27,    27,    29,    30,    11,    27,   119,
+     120,    15,     9,    10,    18,     1,    29,    30,    22,    27,
+      28,     1,    26,    27,    46,    11,    50,    44,   137,    15,
+      50,    11,    18,    27,     1,    15,    22,    32,    18,    32,
+      26,    27,    22,    47,    11,    43,    26,    27,    15,    51,
+      52,    18,    23,    24,    16,    22,    41,    42,    27,    26,
+      27,    47,    50,   153,   154,   155,    50,    47,    33,    34,
+      35,    36,    37,    38,    39,    40,    41,    42,   168,     4,
+      47,    39,    40,    41,    42,    29,    51,    39,    40,    41,
+      42,    30,    43,    51,    27,    43,    19,    49,    39,    40,
+      41,    42,    39,    40,    41,    42,    43,    29,    49,    33,
+      34,    35,    36,    37,    38,    39,    40,    41,    42,     1,
+      39,    40,    41,    42,     6,     7,     8,    39,    40,    41,
+      42,    43,    43,    43,    43,    43,    50,    12,    51,    20,
+      43,    48,    43,    31,    50,    49,    51,    43,    13,    51,
+      44,    51,    51,    51,    46,    46,    46,    17,    21,    43,
+      43,    46,    14,    43,    28,   133,   111
 };
 
 /* YYSTOS[STATE-NUM] -- The (internal number of the) accessing
    symbol of state STATE-NUM.  */
 static const yytype_uint8 yystos[] =
 {
-       0,     3,    53,    26,     0,    42,     5,    43,    54,     1,
-       6,     7,     8,    55,    56,    58,    42,    43,    26,    57,
-      26,    45,    43,    44,    43,    60,     9,    10,    47,    59,
-      26,     9,    10,     1,    11,    15,    18,    19,    25,    26,
-      46,    61,    62,    63,    66,    68,    71,    72,    59,    31,
-      42,    31,    31,    42,    49,    16,    26,    49,    49,    30,
-      47,     4,    42,    28,    29,    28,    29,    24,    26,    28,
-      29,    49,    75,    76,    67,    19,    26,    26,    27,    73,
-      74,    49,    75,    75,    42,    28,    42,    42,    42,    42,
-      49,    47,    75,    76,    32,    33,    34,    35,    36,    37,
-      38,    39,    40,    41,    50,    49,    26,    28,    70,    50,
-      50,    51,    75,    42,    48,    48,    76,    75,    50,    22,
-      23,    75,    75,    75,    75,    75,    75,    75,    75,    75,
-      75,    12,    76,    20,    42,    42,    74,    30,    42,    50,
-      48,    76,    76,    43,    50,    70,    75,    50,    50,    45,
-      45,    45,    42,    64,    60,    69,    60,    46,    60,    46,
-      17,    46,    13,    42,    21,    65,    42,    45,    60,    46,
-      14,    42
+       0,     3,    54,    27,     0,    43,     5,    44,    55,     1,
+       6,     7,     8,    56,    57,    59,    43,    44,    27,    58,
+      27,    46,    44,    45,    44,    61,     9,    10,    48,    60,
+      27,     9,    10,     1,    11,    15,    18,    22,    26,    27,
+      47,    62,    63,    64,    67,    70,    73,    74,    60,    32,
+      43,    32,    32,    43,    50,    16,    27,    50,    50,    31,
+      48,     4,    43,    29,    30,    29,    30,    25,    27,    29,
+      30,    50,    77,    78,    68,    19,    27,    27,    28,    75,
+      76,    50,    77,    77,    43,    29,    43,    43,    43,    43,
+      50,    48,    77,    78,    33,    34,    35,    36,    37,    38,
+      39,    40,    41,    42,    51,    50,    27,    29,    72,    51,
+      51,    52,    77,    43,    49,    49,    78,    77,    51,    23,
+      24,    77,    77,    77,    77,    77,    77,    77,    77,    77,
+      77,    12,    78,    20,    43,    43,    76,    31,    43,    51,
+      49,    78,    78,    44,    51,    72,    77,    51,    51,    46,
+      69,    46,    43,    65,    46,    71,    61,    61,    61,    47,
+      47,    47,    13,    17,    21,    66,    43,    43,    46,    61,
+      47,    14,    43
 };
 
 #define yyerrok		(yyerrstatus = 0)
@@ -1616,10 +1643,10 @@ yyreduce:
         case 2:
 
 /* Line 1455 of yacc.c  */
-#line 97 "syntaxic.y"
+#line 127 "syntaxic.y"
     {
             /* Émet HALT */
-            qt_emit(&quadtable, QOP_HALT, "-", "-", "-");
+            qt_emit(&quadtable, QOP_HALT, "vide", "vide", "vide");
 
             /* Affiche table des symboles */
             st_print(&symtable);
@@ -1648,40 +1675,93 @@ yyreduce:
   case 7:
 
 /* Line 1455 of yacc.c  */
-#line 141 "syntaxic.y"
-    { /* type mis à jour dans liste_vars par current_type */ ;}
+#line 171 "syntaxic.y"
+    {
+            /* Mise à jour rétroactive du type pour toutes les vars en attente */
+            int i;
+            for (i = 0; i < pending_count; i++) {
+                Symbol *sym = st_lookup(&symtable, pending_vars[i]);
+                if (sym) sym->type = current_type;
+            }
+            pending_reset();
+        ;}
     break;
 
   case 8:
 
 /* Line 1455 of yacc.c  */
-#line 144 "syntaxic.y"
+#line 182 "syntaxic.y"
     {
-            /* Mise à jour de la valeur initiale : simplifiée —
-               on parcourt la table pour fixer is_initialized.
-               Dans une vraie implémentation, liste_vars retournerait
-               la liste des noms. */
+            /* Mise à jour du type + valeur initiale entière */
+            int i;
+            for (i = 0; i < pending_count; i++) {
+                Symbol *sym = st_lookup(&symtable, pending_vars[i]);
+                if (sym) {
+                    sym->type = current_type;
+                    sym->is_initialized = 1;
+                    if (current_type == TYPE_INTEGER)
+                        sym->value.int_val = (yyvsp[(6) - (7)].int_val);
+                    else
+                        sym->value.float_val = (float)(yyvsp[(6) - (7)].int_val);
+                    /* Quadruplet d'initialisation */
+                    char buf[MAX_ARG_LEN];
+                    snprintf(buf, MAX_ARG_LEN, "%d", (yyvsp[(6) - (7)].int_val));
+                    qt_emit(&quadtable, QOP_ASSIGN, buf, "vide", pending_vars[i]);
+                }
+            }
+            pending_reset();
         ;}
     break;
 
   case 9:
 
 /* Line 1455 of yacc.c  */
-#line 152 "syntaxic.y"
-    { ;}
+#line 204 "syntaxic.y"
+    {
+            /* Mise à jour du type + valeur initiale flottante */
+            int i;
+            for (i = 0; i < pending_count; i++) {
+                Symbol *sym = st_lookup(&symtable, pending_vars[i]);
+                if (sym) {
+                    sym->type = current_type;
+                    sym->is_initialized = 1;
+                    if (current_type == TYPE_FLOAT)
+                        sym->value.float_val = (yyvsp[(6) - (7)].float_val);
+                    else
+                        sym->value.int_val = (int)(yyvsp[(6) - (7)].float_val);
+                    /* Quadruplet d'initialisation */
+                    char buf[MAX_ARG_LEN];
+                    snprintf(buf, MAX_ARG_LEN, "%.6g", (double)(yyvsp[(6) - (7)].float_val));
+                    qt_emit(&quadtable, QOP_ASSIGN, buf, "vide", pending_vars[i]);
+                }
+            }
+            pending_reset();
+        ;}
     break;
 
   case 10:
 
 /* Line 1455 of yacc.c  */
-#line 155 "syntaxic.y"
-    { ;}
+#line 226 "syntaxic.y"
+    {
+            /* Mise à jour : nature ARRAY + type + taille */
+            int i;
+            for (i = 0; i < pending_count; i++) {
+                Symbol *sym = st_lookup(&symtable, pending_vars[i]);
+                if (sym) {
+                    sym->type = current_type;
+                    sym->nature = NAT_ARRAY;
+                    sym->array_size = (yyvsp[(7) - (9)].int_val);
+                }
+            }
+            pending_reset();
+        ;}
     break;
 
   case 11:
 
 /* Line 1455 of yacc.c  */
-#line 160 "syntaxic.y"
+#line 243 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(1) - (1)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1690,6 +1770,7 @@ yyreduce:
                 Value empty_val; empty_val.int_val = 0;
                 st_insert(&symtable, (yyvsp[(1) - (1)].str_val), NAT_VAR, TYPE_UNKNOWN,
                           0, empty_val, 0, (yylsp[(1) - (1)]).first_line, (yylsp[(1) - (1)]).first_column);
+                pending_add((yyvsp[(1) - (1)].str_val));
             }
             free((yyvsp[(1) - (1)].str_val));
         ;}
@@ -1698,7 +1779,7 @@ yyreduce:
   case 12:
 
 /* Line 1455 of yacc.c  */
-#line 172 "syntaxic.y"
+#line 256 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(3) - (3)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1707,6 +1788,7 @@ yyreduce:
                 Value empty_val; empty_val.int_val = 0;
                 st_insert(&symtable, (yyvsp[(3) - (3)].str_val), NAT_VAR, TYPE_UNKNOWN,
                           0, empty_val, 0, (yylsp[(3) - (3)]).first_line, (yylsp[(3) - (3)]).first_column);
+                pending_add((yyvsp[(3) - (3)].str_val));
             }
             free((yyvsp[(3) - (3)].str_val));
         ;}
@@ -1715,7 +1797,7 @@ yyreduce:
   case 13:
 
 /* Line 1455 of yacc.c  */
-#line 187 "syntaxic.y"
+#line 272 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(2) - (7)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1727,7 +1809,7 @@ yyreduce:
                 /* Quadruplet d'initialisation */
                 char buf[MAX_ARG_LEN];
                 snprintf(buf, MAX_ARG_LEN, "%d", (yyvsp[(6) - (7)].int_val));
-                qt_emit(&quadtable, QOP_ASSIGN, buf, "-", (yyvsp[(2) - (7)].str_val));
+                qt_emit(&quadtable, QOP_ASSIGN, buf, "vide", (yyvsp[(2) - (7)].str_val));
             }
             free((yyvsp[(2) - (7)].str_val));
         ;}
@@ -1736,7 +1818,7 @@ yyreduce:
   case 14:
 
 /* Line 1455 of yacc.c  */
-#line 203 "syntaxic.y"
+#line 288 "syntaxic.y"
     {
             if (st_lookup(&symtable, (yyvsp[(2) - (7)].str_val)) != NULL) {
                 report_error("Erreur_Semantique : double declaration",
@@ -1747,7 +1829,7 @@ yyreduce:
                           1, v, 0, (yylsp[(2) - (7)]).first_line, (yylsp[(2) - (7)]).first_column);
                 char buf[MAX_ARG_LEN];
                 snprintf(buf, MAX_ARG_LEN, "%.6g", (double)(yyvsp[(6) - (7)].float_val));
-                qt_emit(&quadtable, QOP_ASSIGN, buf, "-", (yyvsp[(2) - (7)].str_val));
+                qt_emit(&quadtable, QOP_ASSIGN, buf, "vide", (yyvsp[(2) - (7)].str_val));
             }
             free((yyvsp[(2) - (7)].str_val));
         ;}
@@ -1756,35 +1838,35 @@ yyreduce:
   case 15:
 
 /* Line 1455 of yacc.c  */
-#line 218 "syntaxic.y"
+#line 303 "syntaxic.y"
     { yyerror("Erreur_Syntaxique : declaration de constante malformee"); ;}
     break;
 
   case 16:
 
 /* Line 1455 of yacc.c  */
-#line 222 "syntaxic.y"
+#line 307 "syntaxic.y"
     { current_type = TYPE_INTEGER; ;}
     break;
 
   case 17:
 
 /* Line 1455 of yacc.c  */
-#line 223 "syntaxic.y"
+#line 308 "syntaxic.y"
     { current_type = TYPE_FLOAT;   ;}
     break;
 
   case 26:
 
 /* Line 1455 of yacc.c  */
-#line 243 "syntaxic.y"
+#line 328 "syntaxic.y"
     { yyerror("Erreur_Syntaxique : instruction invalide"); ;}
     break;
 
   case 27:
 
 /* Line 1455 of yacc.c  */
-#line 249 "syntaxic.y"
+#line 334 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (4)].str_val));
             if (sym == NULL)
@@ -1793,17 +1875,28 @@ yyreduce:
             else if (sym->nature == NAT_CONST)
                 report_error("Erreur_Semantique : tentative de modification d une constante",
                              (yylsp[(1) - (4)]).first_line, (yylsp[(1) - (4)]).first_column, (yyvsp[(1) - (4)].str_val));
-            else
-                qt_emit(&quadtable, QOP_ASSIGN, (yyvsp[(3) - (4)].str_val), "-", (yyvsp[(1) - (4)].str_val));
+            else {
+                /* Verification incompatibilite de types dans l'affectation */
+                if (sym->type != TYPE_UNKNOWN && (yyvsp[(3) - (4)].expr).type != TYPE_UNKNOWN
+                    && sym->type != (yyvsp[(3) - (4)].expr).type) {
+                    fprintf(stderr,
+                        "Erreur_Semantique : incompatibilite de types dans l affectation"
+                        " (%s <- %s), ligne %d, colonne %d, entite : '%s'\n",
+                        sym->type == TYPE_INTEGER ? "integer" : "float",
+                        (yyvsp[(3) - (4)].expr).type == TYPE_INTEGER ? "integer" : "float",
+                        (yylsp[(1) - (4)]).first_line, (yylsp[(1) - (4)]).first_column, (yyvsp[(1) - (4)].str_val));
+                }
+                qt_emit(&quadtable, QOP_ASSIGN, (yyvsp[(3) - (4)].expr).place, "vide", (yyvsp[(1) - (4)].str_val));
+            }
             free((yyvsp[(1) - (4)].str_val));
-            free((yyvsp[(3) - (4)].str_val));
+            free((yyvsp[(3) - (4)].expr).place);
         ;}
     break;
 
   case 28:
 
 /* Line 1455 of yacc.c  */
-#line 263 "syntaxic.y"
+#line 359 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (7)].str_val));
             if (sym == NULL)
@@ -1812,100 +1905,153 @@ yyreduce:
             else if (sym->nature != NAT_ARRAY)
                 report_error("Erreur_Semantique : indexation d une variable non-tableau",
                              (yylsp[(1) - (7)]).first_line, (yylsp[(1) - (7)]).first_column, (yyvsp[(1) - (7)].str_val));
-            else
-                qt_emit(&quadtable, QOP_ARR_WRITE, (yyvsp[(3) - (7)].str_val), (yyvsp[(6) - (7)].str_val), (yyvsp[(1) - (7)].str_val));
-            free((yyvsp[(1) - (7)].str_val)); free((yyvsp[(3) - (7)].str_val)); free((yyvsp[(6) - (7)].str_val));
+            else {
+                /* Verification indice flottant */
+                if ((yyvsp[(3) - (7)].expr).type == TYPE_FLOAT)
+                    report_error("Erreur_Semantique : indice de tableau de type reel (entier requis)",
+                                 (yylsp[(3) - (7)]).first_line, (yylsp[(3) - (7)]).first_column, (yyvsp[(1) - (7)].str_val));
+                /* Verification incompatibilite de types */
+                if (sym->type != TYPE_UNKNOWN && (yyvsp[(6) - (7)].expr).type != TYPE_UNKNOWN
+                    && sym->type != (yyvsp[(6) - (7)].expr).type) {
+                    fprintf(stderr,
+                        "Erreur_Semantique : incompatibilite de types dans l affectation"
+                        " (%s <- %s), ligne %d, colonne %d, entite : '%s'\n",
+                        sym->type == TYPE_INTEGER ? "integer" : "float",
+                        (yyvsp[(6) - (7)].expr).type == TYPE_INTEGER ? "integer" : "float",
+                        (yylsp[(1) - (7)]).first_line, (yylsp[(1) - (7)]).first_column, (yyvsp[(1) - (7)].str_val));
+                }
+                qt_emit(&quadtable, QOP_ARR_WRITE, (yyvsp[(3) - (7)].expr).place, (yyvsp[(6) - (7)].expr).place, (yyvsp[(1) - (7)].str_val));
+            }
+            free((yyvsp[(1) - (7)].str_val)); free((yyvsp[(3) - (7)].expr).place); free((yyvsp[(6) - (7)].expr).place);
         ;}
     break;
 
   case 29:
 
 /* Line 1455 of yacc.c  */
-#line 281 "syntaxic.y"
+#line 392 "syntaxic.y"
     {
-              /* Génère JF vers label_else (backpatching) */
-              char *lbl = new_label();
-              int jf_idx = qt_emit(&quadtable, QOP_JF, (yyvsp[(3) - (7)].str_val), "-", lbl);
-              /* On stocke l'index dans la pile via une variable globale simplifiée */
-              /* NOTE: pour un compilateur complet, utiliser une pile de labels     */
-              /* Ici on utilise une variable statique (fonctionne pour 1 niveau)    */
-              /* Pour les imbriquées : étendre avec une pile explicite              */
+              /* BZ : si la condition est fausse, sauter vers le bloc else */
+              /* arg1 = index cible (inconnu, sera patché par backpatching) */
+              /* arg2 = variable contenant le résultat de la condition     */
+              int bz_idx = qt_emit(&quadtable, QOP_BZ, "vide", (yyvsp[(3) - (7)].str_val), "vide");
               free((yyvsp[(3) - (7)].str_val));
+              (yyval.int_val) = bz_idx; /* sauvegarde index BZ pour backpatching */
           ;}
     break;
 
   case 30:
 
 /* Line 1455 of yacc.c  */
-#line 294 "syntaxic.y"
+#line 403 "syntaxic.y"
     {
-              /* JMP vers label_end, puis label_else: */
+              /* BR : saut inconditionnel pour éviter le bloc else */
+              int br_idx = qt_emit(&quadtable, QOP_BR, "vide", "vide", "vide");
+              /* Backpatch du BZ : il saute ici (début du bloc else) */
+              char idx_buf[MAX_ARG_LEN];
+              snprintf(idx_buf, MAX_ARG_LEN, "%d", quadtable.count);
+              qt_patch_arg1(&quadtable, (yyvsp[(8) - (11)].int_val), idx_buf);
+              (yyval.int_val) = br_idx; /* sauvegarde index BR pour backpatching */
+          ;}
+    break;
+
+  case 31:
+
+/* Line 1455 of yacc.c  */
+#line 414 "syntaxic.y"
+    {
+              /* Backpatch du BR : il saute ici (après le bloc else) */
+              char idx_buf[MAX_ARG_LEN];
+              snprintf(idx_buf, MAX_ARG_LEN, "%d", quadtable.count);
+              qt_patch_arg1(&quadtable, (yyvsp[(12) - (17)].int_val), idx_buf);
           ;}
     break;
 
   case 32:
 
 /* Line 1455 of yacc.c  */
-#line 304 "syntaxic.y"
+#line 425 "syntaxic.y"
     {
-              /* Label de début de boucle */
-              char *lbl_start = strdup(new_label());
-              qt_emit(&quadtable, QOP_LABEL, lbl_start, "-", "-");
-              /* Stocké pour backpatch — simplification M1 */
-              free(lbl_start);
+              /* Sauvegarde l'index de début (où la condition sera évaluée) */
+              (yyval.int_val) = quadtable.count;
           ;}
     break;
 
   case 33:
 
 /* Line 1455 of yacc.c  */
-#line 314 "syntaxic.y"
+#line 430 "syntaxic.y"
     {
-            free((yyvsp[(5) - (11)].str_val));
-        ;}
+              /* BZ : si condition fausse, sortir de la boucle */
+              int bz_idx = qt_emit(&quadtable, QOP_BZ, "vide", (yyvsp[(5) - (6)].str_val), "vide");
+              free((yyvsp[(5) - (6)].str_val));
+              (yyval.int_val) = bz_idx; /* sauvegarde index BZ pour backpatching */
+          ;}
     break;
 
   case 34:
 
 /* Line 1455 of yacc.c  */
-#line 323 "syntaxic.y"
+#line 438 "syntaxic.y"
     {
-              /* Initialisation : idf := val_init */
-              Symbol *sym = st_lookup(&symtable, (yyvsp[(2) - (7)].str_val));
-              if (sym == NULL)
-                  report_error("Erreur_Semantique : identificateur non declare",
-                               (yylsp[(2) - (7)]).first_line, (yylsp[(2) - (7)]).first_column, (yyvsp[(2) - (7)].str_val));
-              qt_emit(&quadtable, QOP_ASSIGN, (yyvsp[(4) - (7)].str_val), "-", (yyvsp[(2) - (7)].str_val));
-              /* Label début boucle */
-              char *lbl = strdup(new_label());
-              qt_emit(&quadtable, QOP_LABEL, lbl, "-", "-");
-              free(lbl);
-              free((yyvsp[(4) - (7)].str_val));
-          ;}
+            /* BR : retour au début de la boucle (réévaluer la condition) */
+            char start_buf[MAX_ARG_LEN];
+            snprintf(start_buf, MAX_ARG_LEN, "%d", (yyvsp[(3) - (12)].int_val));
+            qt_emit(&quadtable, QOP_BR, start_buf, "vide", "vide");
+            /* Backpatch du BZ : il saute ici (après la boucle) */
+            char end_buf[MAX_ARG_LEN];
+            snprintf(end_buf, MAX_ARG_LEN, "%d", quadtable.count);
+            qt_patch_arg1(&quadtable, (yyvsp[(7) - (12)].int_val), end_buf);
+        ;}
     break;
 
   case 35:
 
 /* Line 1455 of yacc.c  */
-#line 339 "syntaxic.y"
+#line 454 "syntaxic.y"
     {
-            /* Incrémente idf et compare à val_limit */
-            char *tmp = strdup(new_temp());
-            char one[] = "1";
-            qt_emit(&quadtable, QOP_ADD, (yyvsp[(2) - (12)].str_val), one, tmp);
-            qt_emit(&quadtable, QOP_ASSIGN, tmp, "-", (yyvsp[(2) - (12)].str_val));
-            /* Comparaison et saut conditionnel (backpatching simplifié) */
-            char *cmp = strdup(new_temp());
-            qt_emit(&quadtable, QOP_LE, (yyvsp[(2) - (12)].str_val), (yyvsp[(6) - (12)].str_val), cmp);
-            /* JT vers label_debut (label non disponible ici sans pile — à améliorer) */
-            free(tmp); free(cmp); free((yyvsp[(2) - (12)].str_val)); free((yyvsp[(6) - (12)].str_val));
-        ;}
+              /* Initialisation : idf = val_init */
+              Symbol *sym = st_lookup(&symtable, (yyvsp[(2) - (7)].str_val));
+              if (sym == NULL)
+                  report_error("Erreur_Semantique : identificateur non declare",
+                               (yylsp[(2) - (7)]).first_line, (yylsp[(2) - (7)]).first_column, (yyvsp[(2) - (7)].str_val));
+              qt_emit(&quadtable, QOP_ASSIGN, (yyvsp[(4) - (7)].str_val), "vide", (yyvsp[(2) - (7)].str_val));
+              free((yyvsp[(4) - (7)].str_val));
+              /* Sauvegarde l'index de début du corps de boucle */
+              (yyval.int_val) = quadtable.count;
+          ;}
     break;
 
   case 36:
 
 /* Line 1455 of yacc.c  */
-#line 355 "syntaxic.y"
+#line 468 "syntaxic.y"
+    {
+            /* Incrémente idf */
+            char *tmp = strdup(new_temp());
+            qt_emit(&quadtable, QOP_ADD, (yyvsp[(2) - (12)].str_val), "1", tmp);
+            qt_emit(&quadtable, QOP_ASSIGN, tmp, "vide", (yyvsp[(2) - (12)].str_val));
+            /* Comparaison i <= limite */
+            char *cmp = strdup(new_temp());
+            qt_emit(&quadtable, QOP_LE, (yyvsp[(2) - (12)].str_val), (yyvsp[(6) - (12)].str_val), cmp);
+            /* BZ : si condition fausse (i > limite), sortir */
+            int bz_idx = qt_emit(&quadtable, QOP_BZ, "vide", cmp, "vide");
+            /* BR : retour au début du corps de boucle */
+            char start_buf[MAX_ARG_LEN];
+            snprintf(start_buf, MAX_ARG_LEN, "%d", (yyvsp[(8) - (12)].int_val));
+            qt_emit(&quadtable, QOP_BR, start_buf, "vide", "vide");
+            /* Backpatch du BZ : il saute ici (après la boucle) */
+            char exit_buf[MAX_ARG_LEN];
+            snprintf(exit_buf, MAX_ARG_LEN, "%d", quadtable.count);
+            qt_patch_arg1(&quadtable, bz_idx, exit_buf);
+            free(tmp); free(cmp); free((yyvsp[(2) - (12)].str_val)); free((yyvsp[(6) - (12)].str_val));
+        ;}
+    break;
+
+  case 37:
+
+/* Line 1455 of yacc.c  */
+#line 492 "syntaxic.y"
     {
             char *buf = (char *)malloc(MAX_ARG_LEN);
             snprintf(buf, MAX_ARG_LEN, "%d", (yyvsp[(1) - (1)].int_val));
@@ -1913,10 +2059,10 @@ yyreduce:
         ;}
     break;
 
-  case 37:
+  case 38:
 
 /* Line 1455 of yacc.c  */
-#line 361 "syntaxic.y"
+#line 498 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
             if (sym == NULL)
@@ -1926,42 +2072,27 @@ yyreduce:
         ;}
     break;
 
-  case 38:
+  case 39:
 
 /* Line 1455 of yacc.c  */
-#line 373 "syntaxic.y"
+#line 510 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(3) - (5)].str_val));
             if (sym == NULL)
                 report_error("Erreur_Semantique : identificateur non declare",
                              (yylsp[(3) - (5)]).first_line, (yylsp[(3) - (5)]).first_column, (yyvsp[(3) - (5)].str_val));
             else
-                qt_emit(&quadtable, QOP_IN, "-", "-", (yyvsp[(3) - (5)].str_val));
+                qt_emit(&quadtable, QOP_IN, "vide", "vide", (yyvsp[(3) - (5)].str_val));
             free((yyvsp[(3) - (5)].str_val));
-        ;}
-    break;
-
-  case 42:
-
-/* Line 1455 of yacc.c  */
-#line 396 "syntaxic.y"
-    {
-            qt_emit(&quadtable, QOP_OUT_STR, (yyvsp[(1) - (1)].str_val), "-", "-");
-            free((yyvsp[(1) - (1)].str_val));
         ;}
     break;
 
   case 43:
 
 /* Line 1455 of yacc.c  */
-#line 401 "syntaxic.y"
+#line 533 "syntaxic.y"
     {
-            Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
-            if (sym == NULL)
-                report_error("Erreur_Semantique : identificateur non declare",
-                             (yylsp[(1) - (1)]).first_line, (yylsp[(1) - (1)]).first_column, (yyvsp[(1) - (1)].str_val));
-            else
-                qt_emit(&quadtable, QOP_OUT_VAR, (yyvsp[(1) - (1)].str_val), "-", "-");
+            qt_emit(&quadtable, QOP_OUT_STR, (yyvsp[(1) - (1)].str_val), "vide", "vide");
             free((yyvsp[(1) - (1)].str_val));
         ;}
     break;
@@ -1969,75 +2100,111 @@ yyreduce:
   case 44:
 
 /* Line 1455 of yacc.c  */
-#line 418 "syntaxic.y"
+#line 538 "syntaxic.y"
     {
-            char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_ADD, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val));
-            (yyval.str_val) = t;
+            Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
+            if (sym == NULL)
+                report_error("Erreur_Semantique : identificateur non declare",
+                             (yylsp[(1) - (1)]).first_line, (yylsp[(1) - (1)]).first_column, (yyvsp[(1) - (1)].str_val));
+            else
+                qt_emit(&quadtable, QOP_OUT_VAR, (yyvsp[(1) - (1)].str_val), "vide", "vide");
+            free((yyvsp[(1) - (1)].str_val));
         ;}
     break;
 
   case 45:
 
 /* Line 1455 of yacc.c  */
-#line 425 "syntaxic.y"
+#line 555 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_SUB, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val));
-            (yyval.str_val) = t;
+            DataType rt = check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type,
+                              (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "+");
+            qt_emit(&quadtable, QOP_ADD, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place);
+            (yyval.expr).place = t;
+            (yyval.expr).type  = rt;
         ;}
     break;
 
   case 46:
 
 /* Line 1455 of yacc.c  */
-#line 432 "syntaxic.y"
+#line 565 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_MUL, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val));
-            (yyval.str_val) = t;
+            DataType rt = check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type,
+                              (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "-");
+            qt_emit(&quadtable, QOP_SUB, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place);
+            (yyval.expr).place = t;
+            (yyval.expr).type  = rt;
         ;}
     break;
 
   case 47:
 
 /* Line 1455 of yacc.c  */
-#line 439 "syntaxic.y"
+#line 575 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_DIV, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val));
-            (yyval.str_val) = t;
+            DataType rt = check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type,
+                              (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "*");
+            qt_emit(&quadtable, QOP_MUL, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place);
+            (yyval.expr).place = t;
+            (yyval.expr).type  = rt;
         ;}
     break;
 
   case 48:
 
 /* Line 1455 of yacc.c  */
-#line 446 "syntaxic.y"
-    { (yyval.str_val) = (yyvsp[(2) - (3)].str_val); ;}
+#line 585 "syntaxic.y"
+    {
+            /* Verification division par zero (constantes connues) */
+            if ((yyvsp[(3) - (3)].expr).type == TYPE_INTEGER && strcmp((yyvsp[(3) - (3)].expr).place, "0") == 0)
+                report_error("Erreur_Semantique : division par zero",
+                             (yylsp[(3) - (3)]).first_line, (yylsp[(3) - (3)]).first_column, (yyvsp[(3) - (3)].expr).place);
+            else if ((yyvsp[(3) - (3)].expr).type == TYPE_FLOAT && atof((yyvsp[(3) - (3)].expr).place) == 0.0)
+                report_error("Erreur_Semantique : division par zero",
+                             (yylsp[(3) - (3)]).first_line, (yylsp[(3) - (3)]).first_column, (yyvsp[(3) - (3)].expr).place);
+
+            char *t = strdup(new_temp());
+            DataType rt = check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type,
+                              (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "/");
+            qt_emit(&quadtable, QOP_DIV, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place);
+            (yyval.expr).place = t;
+            (yyval.expr).type  = rt;
+        ;}
     break;
 
   case 49:
 
 /* Line 1455 of yacc.c  */
-#line 448 "syntaxic.y"
-    {
-            Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
-            if (sym == NULL)
-                report_error("Erreur_Semantique : identificateur non declare",
-                             (yylsp[(1) - (1)]).first_line, (yylsp[(1) - (1)]).first_column, (yyvsp[(1) - (1)].str_val));
-            (yyval.str_val) = (yyvsp[(1) - (1)].str_val);
-        ;}
+#line 603 "syntaxic.y"
+    { (yyval.expr) = (yyvsp[(2) - (3)].expr); ;}
     break;
 
   case 50:
 
 /* Line 1455 of yacc.c  */
-#line 456 "syntaxic.y"
+#line 605 "syntaxic.y"
+    {
+            Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (1)].str_val));
+            if (sym == NULL)
+                report_error("Erreur_Semantique : identificateur non declare",
+                             (yylsp[(1) - (1)]).first_line, (yylsp[(1) - (1)]).first_column, (yyvsp[(1) - (1)].str_val));
+            (yyval.expr).place = (yyvsp[(1) - (1)].str_val);
+            (yyval.expr).type  = (sym != NULL) ? sym->type : TYPE_UNKNOWN;
+        ;}
+    break;
+
+  case 51:
+
+/* Line 1455 of yacc.c  */
+#line 614 "syntaxic.y"
     {
             Symbol *sym = st_lookup(&symtable, (yyvsp[(1) - (4)].str_val));
             if (sym == NULL)
@@ -2046,105 +2213,118 @@ yyreduce:
             else if (sym->nature != NAT_ARRAY)
                 report_error("Erreur_Semantique : indexation d une variable non-tableau",
                              (yylsp[(1) - (4)]).first_line, (yylsp[(1) - (4)]).first_column, (yyvsp[(1) - (4)].str_val));
+            /* Verification indice flottant */
+            if ((yyvsp[(3) - (4)].expr).type == TYPE_FLOAT)
+                report_error("Erreur_Semantique : indice de tableau de type reel (entier requis)",
+                             (yylsp[(3) - (4)]).first_line, (yylsp[(3) - (4)]).first_column, (yyvsp[(1) - (4)].str_val));
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_ARR_READ, (yyvsp[(1) - (4)].str_val), (yyvsp[(3) - (4)].str_val), t);
-            free((yyvsp[(1) - (4)].str_val)); free((yyvsp[(3) - (4)].str_val));
-            (yyval.str_val) = t;
-        ;}
-    break;
-
-  case 51:
-
-/* Line 1455 of yacc.c  */
-#line 470 "syntaxic.y"
-    {
-            char *buf = (char *)malloc(MAX_ARG_LEN);
-            snprintf(buf, MAX_ARG_LEN, "%d", (yyvsp[(1) - (1)].int_val));
-            (yyval.str_val) = buf;
+            qt_emit(&quadtable, QOP_ARR_READ, (yyvsp[(1) - (4)].str_val), (yyvsp[(3) - (4)].expr).place, t);
+            free((yyvsp[(1) - (4)].str_val)); free((yyvsp[(3) - (4)].expr).place);
+            (yyval.expr).place = t;
+            (yyval.expr).type  = (sym != NULL) ? sym->type : TYPE_UNKNOWN;
         ;}
     break;
 
   case 52:
 
 /* Line 1455 of yacc.c  */
-#line 476 "syntaxic.y"
+#line 633 "syntaxic.y"
     {
             char *buf = (char *)malloc(MAX_ARG_LEN);
-            snprintf(buf, MAX_ARG_LEN, "%.6g", (double)(yyvsp[(1) - (1)].float_val));
-            (yyval.str_val) = buf;
+            snprintf(buf, MAX_ARG_LEN, "%d", (yyvsp[(1) - (1)].int_val));
+            (yyval.expr).place = buf;
+            (yyval.expr).type  = TYPE_INTEGER;
         ;}
     break;
 
   case 53:
 
 /* Line 1455 of yacc.c  */
-#line 489 "syntaxic.y"
+#line 640 "syntaxic.y"
     {
-            char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_GT, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val)); (yyval.str_val) = t;
+            char *buf = (char *)malloc(MAX_ARG_LEN);
+            snprintf(buf, MAX_ARG_LEN, "%.6g", (double)(yyvsp[(1) - (1)].float_val));
+            (yyval.expr).place = buf;
+            (yyval.expr).type  = TYPE_FLOAT;
         ;}
     break;
 
   case 54:
 
 /* Line 1455 of yacc.c  */
-#line 495 "syntaxic.y"
+#line 654 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_LT, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val)); (yyval.str_val) = t;
+            check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type, (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, ">");
+            qt_emit(&quadtable, QOP_GT, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place); (yyval.str_val) = t;
         ;}
     break;
 
   case 55:
 
 /* Line 1455 of yacc.c  */
-#line 501 "syntaxic.y"
+#line 661 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_GE, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val)); (yyval.str_val) = t;
+            check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type, (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "<");
+            qt_emit(&quadtable, QOP_LT, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place); (yyval.str_val) = t;
         ;}
     break;
 
   case 56:
 
 /* Line 1455 of yacc.c  */
-#line 507 "syntaxic.y"
+#line 668 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_LE, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val)); (yyval.str_val) = t;
+            check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type, (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, ">=");
+            qt_emit(&quadtable, QOP_GE, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place); (yyval.str_val) = t;
         ;}
     break;
 
   case 57:
 
 /* Line 1455 of yacc.c  */
-#line 513 "syntaxic.y"
+#line 675 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_EQ, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val)); (yyval.str_val) = t;
+            check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type, (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "<=");
+            qt_emit(&quadtable, QOP_LE, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place); (yyval.str_val) = t;
         ;}
     break;
 
   case 58:
 
 /* Line 1455 of yacc.c  */
-#line 519 "syntaxic.y"
+#line 682 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_NEQ, (yyvsp[(1) - (3)].str_val), (yyvsp[(3) - (3)].str_val), t);
-            free((yyvsp[(1) - (3)].str_val)); free((yyvsp[(3) - (3)].str_val)); (yyval.str_val) = t;
+            check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type, (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "==");
+            qt_emit(&quadtable, QOP_EQ, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place); (yyval.str_val) = t;
         ;}
     break;
 
   case 59:
 
 /* Line 1455 of yacc.c  */
-#line 525 "syntaxic.y"
+#line 689 "syntaxic.y"
+    {
+            char *t = strdup(new_temp());
+            check_binop_types((yyvsp[(1) - (3)].expr).type, (yyvsp[(3) - (3)].expr).type, (yylsp[(2) - (3)]).first_line, (yylsp[(2) - (3)]).first_column, "!=");
+            qt_emit(&quadtable, QOP_NEQ, (yyvsp[(1) - (3)].expr).place, (yyvsp[(3) - (3)].expr).place, t);
+            free((yyvsp[(1) - (3)].expr).place); free((yyvsp[(3) - (3)].expr).place); (yyval.str_val) = t;
+        ;}
+    break;
+
+  case 60:
+
+/* Line 1455 of yacc.c  */
+#line 696 "syntaxic.y"
     {
             char *t = strdup(new_temp());
             qt_emit(&quadtable, QOP_AND, (yyvsp[(2) - (5)].str_val), (yyvsp[(4) - (5)].str_val), t);
@@ -2152,10 +2332,10 @@ yyreduce:
         ;}
     break;
 
-  case 60:
+  case 61:
 
 /* Line 1455 of yacc.c  */
-#line 531 "syntaxic.y"
+#line 702 "syntaxic.y"
     {
             char *t = strdup(new_temp());
             qt_emit(&quadtable, QOP_OR, (yyvsp[(2) - (5)].str_val), (yyvsp[(4) - (5)].str_val), t);
@@ -2163,13 +2343,13 @@ yyreduce:
         ;}
     break;
 
-  case 61:
+  case 62:
 
 /* Line 1455 of yacc.c  */
-#line 537 "syntaxic.y"
+#line 708 "syntaxic.y"
     {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_NOT, (yyvsp[(3) - (4)].str_val), "-", t);
+            qt_emit(&quadtable, QOP_NOT, (yyvsp[(3) - (4)].str_val), "vide", t);
             free((yyvsp[(3) - (4)].str_val)); (yyval.str_val) = t;
         ;}
     break;
@@ -2177,7 +2357,7 @@ yyreduce:
 
 
 /* Line 1455 of yacc.c  */
-#line 2181 "syntaxic.tab.c"
+#line 2361 "syntaxic.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -2396,7 +2576,7 @@ yyreturn:
 
 
 /* Line 1675 of yacc.c  */
-#line 544 "syntaxic.y"
+#line 715 "syntaxic.y"
 
 
 /* ================================================================== */

@@ -1,20 +1,3 @@
-/*
- * codegen8086.c
- * =============
- * Génération du code assembleur 8086 (NASM syntax) depuis les quadruplets.
- * ProLang Compiler — Master 1 USTHB 2025/2026
- *
- * Conventions :
- *  - Modèle SMALL  (une seule segment de données, une seule segment de code)
- *  - Variables déclarées dans .data / .bss
- *  - Temporaires stockés dans .bss  (t0, t1, …  → DW chacun)
- *  - Entiers → AX/BX (16 bits)
- *  - Flottants → simulation entière (arrondi)
- *  - Chaînes de texte → section .data avec '\0' terminal
- *  - OUT utilise la macro DOS int 21h (ah=09h pour chaîne, ah=02h pour char)
- *  - IN  utilise la macro DOS int 21h (ah=01h → AL)
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -423,8 +406,8 @@ void cg_generate(const QuadTable *qt, const SymbolTable *st, FILE *fp) {
     /* ---- En-tête ------------------------------------------------ */
     fprintf(fp,
         "; ============================================================\n"
-        ";  Code assembleur 8086 (NASM) généré par ProLang Compiler\n"
-        ";  Master 1 USTHB 2025/2026\n"
+        ";  Code assembleur 8086 (NASM) genere par ProLang Compiler\n"
+        ";  \n"
         "; ============================================================\n"
         "bits 16\n"
         "org  100h\n\n"
@@ -471,6 +454,6 @@ void cg_generate(const QuadTable *qt, const SymbolTable *st, FILE *fp) {
         "; ============================================================\n"
     );
 
-    printf("[CodeGen] Fichier assembleur 8086 généré (%d quadruplets)\n",
+    printf("[CodeGen] Fichier assembleur 8086 genere (%d quadruplets)\n",
            qt->count);
 }
