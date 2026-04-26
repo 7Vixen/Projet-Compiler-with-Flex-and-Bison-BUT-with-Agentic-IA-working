@@ -692,17 +692,17 @@ condition_expr
             qt_emit(&quadtable, QOP_NEQ, $1.place, $3.place, t);
             free($1.place); free($3.place); $$ = t;
         }
-    | T_LPAREN condition_expr T_AND condition_expr T_RPAREN
+    | condition_expr T_AND condition_expr
         {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_AND, $2, $4, t);
-            free($2); free($4); $$ = t;
+            qt_emit(&quadtable, QOP_AND, $1, $3, t);
+            free($1); free($3); $$ = t;
         }
-    | T_LPAREN condition_expr T_OR condition_expr T_RPAREN
+    | condition_expr T_OR condition_expr
         {
             char *t = strdup(new_temp());
-            qt_emit(&quadtable, QOP_OR, $2, $4, t);
-            free($2); free($4); $$ = t;
+            qt_emit(&quadtable, QOP_OR, $1, $3, t);
+            free($1); free($3); $$ = t;
         }
     | T_NON T_LPAREN condition_expr T_RPAREN
         {
@@ -710,6 +710,8 @@ condition_expr
             qt_emit(&quadtable, QOP_NOT, $3, "vide", t);
             free($3); $$ = t;
         }
+    | T_LPAREN condition_expr T_RPAREN
+        { $$ = $2; }
     ;
 
 %%

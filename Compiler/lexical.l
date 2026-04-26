@@ -22,7 +22,7 @@ int yycolumn = 1;
 %option noyywrap
 %option yylineno
 
-LETTRE      [a-z]
+LETTRE      [a-zA-Z]
 CHIFFRE     [0-9]
 IDENT_BASE  {LETTRE}({LETTRE}|{CHIFFRE}|"_"({LETTRE}|{CHIFFRE}))*
 
@@ -70,7 +70,7 @@ CHAINE      \"[^\"]*\"
 "AND"                   { return T_AND;          }
 "OR"                    { return T_OR;           }
 "NON"                   { return T_NON;          }
-"output"                { return T_OUT;          }
+"out"                   { return T_OUT;          }
 
 
  /*  3. IDENTIFICATEURS                                           */
@@ -134,7 +134,7 @@ CHAINE      \"[^\"]*\"
                             return T_STRING;
                         }
 
-"<-"                    { return T_ASSIGN;  }
+"<--"                   { return T_ASSIGN;  }
 "<="                    { return T_LE;      }
 ">="                    { return T_GE;      }
 "=="                    { return T_EQ;      }

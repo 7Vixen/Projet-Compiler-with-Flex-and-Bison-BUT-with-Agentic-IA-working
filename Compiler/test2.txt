@@ -1,44 +1,92 @@
-BeginProject test_semantique ;
-Setup :
-    define ma_variable : integer = 10 ;
-    define float_val : float = 12.5 ;
-    define i : integer = 1 ;
-    define tab : [integer ; 5] ;
-    const max_val : integer = 30767 ;
+BeginProject M1_iv_2526;
 
-Run :
+Setup:
+//*
+    DECLARATIONS 
+
+*//
+
+%% variables simples
+define x | y | z : integer;
+define i | j | k : integer;
+define a | b : float;
+
+%% avec initialisation
+define somme : integer = 0;
+define moyenne : float = 0.0;
+
+%% tableaux
+define Tabint : [integer; 50];
+define Tabfloat : [float; 30];
+
+%% constantes
+const Pi : float = 3.14159;
+const Max : integer = 100;
+
+Run:
 {
-    ma_variable <- 120 ;
+    //*
+    Instructions 
+    *// 
+    %%  AFFECTATIONS 
+    x <-- 10;
+    y <-- 5;
+    z <-- 2;
 
-    if (ma_variable >= 100) then: {
-        output("Alerte Vitesse Elevee") ;
+    a <-- 2.5;
+    b <-- (a + Pi) * 2.0;
+
+    Tabint[0] <-- x + y * z;
+    Tabfloat[1] <-- (b + 3.5) / 2.0;
+ 
+
+    if ((x > y AND (z < x + y)) OR NON(y == 0)) then:
+    {
+        somme <-- x + y + z;
+
+        for i in 0 to 10
+        {
+            Tabint[i] <-- Tabint[i] + i;
+            
+            if ((i < 5) AND (Tabint[i] > 10)) then:
+            {
+                Tabfloat[i] <-- Tabint[i] * 1.5;
+            } else {
+                Tabfloat[i] <-- Tabint[i] / 2.0;
+            } endIf;
+        } endfor;
+
     } else {
-        output("Vitesse Normale") ;
-    } endIf ;
+        somme <-- 0;
+    } endIf;
 
-    for i in 1 to 10 {
-        ma_variable <- ma_variable + 1 ;
-    } endfor ;
+    loop while ((x <= Max) AND ((y != 0) OR (z < 10)))
+    {
+        x <-- x + 1;
 
-    loop while (ma_variable < 200) {
-        ma_variable <- ma_variable + 1 ;
-    } endloop ;
+        %% boucle imbriquée
+        loop while (NON(x == y))
+        {
+            y <-- y + 1;
 
-    input(float_val) ;
-    output("Valeur : ", float_val) ;
+            Tabint[x + 1] <-- (Tabint[0] + Tabint[1]) * (x - y);
 
-    %% ---- Tests erreurs semantiques ----
+        } endloop;
 
-    %%  Division par zero
-    ma_variable <- ma_variable / 0 ;
+    } endloop;
 
-    %% Incompatibilite de types (integer <- float)
-    ma_variable <- 12.5 ;
+    for j in 1 to 20
+    {
+        Tabfloat[j] <-- (Tabfloat[j-1] + Tabfloat[j]) / 2.0;
+        moyenne <-- moyenne + Tabfloat[j];
+    } endfor;
 
-    %% Incompatibilite de types dans operation (integer + float)
-    ma_variable <- ma_variable + 3.14 ;
+    moyenne <-- moyenne / 20.0;
 
-    %% 4. Indice tableau flottant
-    tab[2.5] <- 42 ;
+    input(x);
+    out("Valeur finale de x: ", x);
+    out("Somme: ", somme);
+    out("Moyenne: ", moyenne);
+
 }
-EndProject ;
+EndProject;

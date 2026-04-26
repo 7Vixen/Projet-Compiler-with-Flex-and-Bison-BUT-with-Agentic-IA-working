@@ -84,9 +84,10 @@ Grammaire
    56               | expression T_LE expression
    57               | expression T_EQ expression
    58               | expression T_NEQ expression
-   59               | T_LPAREN condition_expr T_AND condition_expr T_RPAREN
-   60               | T_LPAREN condition_expr T_OR condition_expr T_RPAREN
+   59               | condition_expr T_AND condition_expr
+   60               | condition_expr T_OR condition_expr
    61               | T_NON T_LPAREN condition_expr T_RPAREN
+   62               | T_LPAREN condition_expr T_RPAREN
 
 
 Terminaux, suivis des règles où ils apparaissent
@@ -140,8 +141,8 @@ T_LBRACE (301) 1 30 33 35
 T_RBRACE (302) 1 30 33 35
 T_LBRACK (303) 9 27 50
 T_RBRACK (304) 9 27 50
-T_LPAREN (305) 30 33 38 39 48 59 60 61
-T_RPAREN (306) 30 33 38 39 48 59 60 61
+T_LPAREN (305) 30 33 38 39 48 61 62
+T_RPAREN (306) 30 33 38 39 48 61 62
 T_COMMA (307) 41
 
 
@@ -199,7 +200,8 @@ expression (77)
     à gauche: 44 45 46 47 48 49 50 51 52, à droite: 26 27 44 45 46
     47 48 50 53 54 55 56 57 58
 condition_expr (78)
-    à gauche: 53 54 55 56 57 58 59 60 61, à droite: 30 33 59 60 61
+    à gauche: 53 54 55 56 57 58 59 60 61 62, à droite: 30 33 59 60
+    61 62
 
 
 état 0
@@ -789,8 +791,7 @@ condition_expr (78)
 état 71
 
    48 expression: T_LPAREN . expression T_RPAREN
-   59 condition_expr: T_LPAREN . condition_expr T_AND condition_expr T_RPAREN
-   60               | T_LPAREN . condition_expr T_OR condition_expr T_RPAREN
+   62 condition_expr: T_LPAREN . condition_expr T_RPAREN
 
     T_NON          décalage et aller à l'état 67
     T_IDENT        décalage et aller à l'état 68
@@ -830,32 +831,36 @@ condition_expr (78)
 état 73
 
    30 condition: T_IF T_LPAREN condition_expr . T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
+   59 condition_expr: condition_expr . T_AND condition_expr
+   60               | condition_expr . T_OR condition_expr
 
-    T_RPAREN  décalage et aller à l'état 104
+    T_AND     décalage et aller à l'état 104
+    T_OR      décalage et aller à l'état 105
+    T_RPAREN  décalage et aller à l'état 106
 
 
 état 74
 
    33 boucle_while: T_LOOP T_WHILE @3 . T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
 
-    T_LPAREN  décalage et aller à l'état 105
+    T_LPAREN  décalage et aller à l'état 107
 
 
 état 75
 
    35 boucle_for: T_FOR T_IDENT T_FOR_IN . borne_for T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
 
-    T_IDENT      décalage et aller à l'état 106
-    T_CONST_INT  décalage et aller à l'état 107
+    T_IDENT      décalage et aller à l'état 108
+    T_CONST_INT  décalage et aller à l'état 109
 
-    borne_for  aller à l'état 108
+    borne_for  aller à l'état 110
 
 
 état 76
 
    38 lecture: T_INPUT T_LPAREN T_IDENT . T_RPAREN T_SEMI
 
-    T_RPAREN  décalage et aller à l'état 109
+    T_RPAREN  décalage et aller à l'état 111
 
 
 état 77
@@ -877,8 +882,8 @@ condition_expr (78)
    39 ecriture: T_OUT T_LPAREN liste_out . T_RPAREN T_SEMI
    41 liste_out: liste_out . T_COMMA elem_out
 
-    T_RPAREN  décalage et aller à l'état 110
-    T_COMMA   décalage et aller à l'état 111
+    T_RPAREN  décalage et aller à l'état 112
+    T_COMMA   décalage et aller à l'état 113
 
 
 état 80
@@ -897,7 +902,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 112
+    expression  aller à l'état 114
 
 
 état 82
@@ -912,7 +917,7 @@ condition_expr (78)
     T_MINUS  décalage et aller à l'état 101
     T_MUL    décalage et aller à l'état 102
     T_DIV    décalage et aller à l'état 103
-    T_SEMI   décalage et aller à l'état 113
+    T_SEMI   décalage et aller à l'état 115
 
 
 état 83
@@ -927,7 +932,7 @@ condition_expr (78)
     T_MINUS   décalage et aller à l'état 101
     T_MUL     décalage et aller à l'état 102
     T_DIV     décalage et aller à l'état 103
-    T_RBRACK  décalage et aller à l'état 114
+    T_RBRACK  décalage et aller à l'état 116
 
 
 état 84
@@ -941,7 +946,7 @@ condition_expr (78)
 
     9 decl_define: T_DEFINE liste_vars T_COLON T_LBRACK type T_SEMI T_CONST_INT . T_RBRACK T_SEMI
 
-    T_RBRACK  décalage et aller à l'état 115
+    T_RBRACK  décalage et aller à l'état 117
 
 
 état 86
@@ -983,7 +988,7 @@ condition_expr (78)
     T_LPAREN       décalage et aller à l'état 71
 
     expression      aller à l'état 72
-    condition_expr  aller à l'état 116
+    condition_expr  aller à l'état 118
 
 
 état 91
@@ -995,7 +1000,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 117
+    expression  aller à l'état 119
 
 
 état 92
@@ -1022,16 +1027,18 @@ condition_expr (78)
     T_MINUS   décalage et aller à l'état 101
     T_MUL     décalage et aller à l'état 102
     T_DIV     décalage et aller à l'état 103
-    T_RPAREN  décalage et aller à l'état 118
+    T_RPAREN  décalage et aller à l'état 120
 
 
 état 93
 
-   59 condition_expr: T_LPAREN condition_expr . T_AND condition_expr T_RPAREN
-   60               | T_LPAREN condition_expr . T_OR condition_expr T_RPAREN
+   59 condition_expr: condition_expr . T_AND condition_expr
+   60               | condition_expr . T_OR condition_expr
+   62               | T_LPAREN condition_expr . T_RPAREN
 
-    T_AND  décalage et aller à l'état 119
-    T_OR   décalage et aller à l'état 120
+    T_AND     décalage et aller à l'état 104
+    T_OR      décalage et aller à l'état 105
+    T_RPAREN  décalage et aller à l'état 121
 
 
 état 94
@@ -1043,7 +1050,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 121
+    expression  aller à l'état 122
 
 
 état 95
@@ -1055,7 +1062,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 122
+    expression  aller à l'état 123
 
 
 état 96
@@ -1067,7 +1074,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 123
+    expression  aller à l'état 124
 
 
 état 97
@@ -1079,7 +1086,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 124
+    expression  aller à l'état 125
 
 
 état 98
@@ -1091,7 +1098,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 125
+    expression  aller à l'état 126
 
 
 état 99
@@ -1103,7 +1110,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 126
+    expression  aller à l'état 127
 
 
 état 100
@@ -1115,7 +1122,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 127
+    expression  aller à l'état 128
 
 
 état 101
@@ -1127,7 +1134,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 128
+    expression  aller à l'état 129
 
 
 état 102
@@ -1139,7 +1146,7 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 129
+    expression  aller à l'état 130
 
 
 état 103
@@ -1151,19 +1158,12 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 130
+    expression  aller à l'état 131
 
 
 état 104
 
-   30 condition: T_IF T_LPAREN condition_expr T_RPAREN . T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
-
-    T_THEN  décalage et aller à l'état 131
-
-
-état 105
-
-   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN . condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
+   59 condition_expr: condition_expr T_AND . condition_expr
 
     T_NON          décalage et aller à l'état 67
     T_IDENT        décalage et aller à l'état 68
@@ -1175,52 +1175,87 @@ condition_expr (78)
     condition_expr  aller à l'état 132
 
 
+état 105
+
+   60 condition_expr: condition_expr T_OR . condition_expr
+
+    T_NON          décalage et aller à l'état 67
+    T_IDENT        décalage et aller à l'état 68
+    T_CONST_INT    décalage et aller à l'état 69
+    T_CONST_FLOAT  décalage et aller à l'état 70
+    T_LPAREN       décalage et aller à l'état 71
+
+    expression      aller à l'état 72
+    condition_expr  aller à l'état 133
+
+
 état 106
+
+   30 condition: T_IF T_LPAREN condition_expr T_RPAREN . T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
+
+    T_THEN  décalage et aller à l'état 134
+
+
+état 107
+
+   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN . condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
+
+    T_NON          décalage et aller à l'état 67
+    T_IDENT        décalage et aller à l'état 68
+    T_CONST_INT    décalage et aller à l'état 69
+    T_CONST_FLOAT  décalage et aller à l'état 70
+    T_LPAREN       décalage et aller à l'état 71
+
+    expression      aller à l'état 72
+    condition_expr  aller à l'état 135
+
+
+état 108
 
    37 borne_for: T_IDENT .
 
     $défaut  réduction par utilisation de la règle 37 (borne_for)
 
 
-état 107
+état 109
 
    36 borne_for: T_CONST_INT .
 
     $défaut  réduction par utilisation de la règle 36 (borne_for)
 
 
-état 108
+état 110
 
    35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for . T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
 
-    T_TO  décalage et aller à l'état 133
-
-
-état 109
-
-   38 lecture: T_INPUT T_LPAREN T_IDENT T_RPAREN . T_SEMI
-
-    T_SEMI  décalage et aller à l'état 134
-
-
-état 110
-
-   39 ecriture: T_OUT T_LPAREN liste_out T_RPAREN . T_SEMI
-
-    T_SEMI  décalage et aller à l'état 135
+    T_TO  décalage et aller à l'état 136
 
 
 état 111
+
+   38 lecture: T_INPUT T_LPAREN T_IDENT T_RPAREN . T_SEMI
+
+    T_SEMI  décalage et aller à l'état 137
+
+
+état 112
+
+   39 ecriture: T_OUT T_LPAREN liste_out T_RPAREN . T_SEMI
+
+    T_SEMI  décalage et aller à l'état 138
+
+
+état 113
 
    41 liste_out: liste_out T_COMMA . elem_out
 
     T_IDENT   décalage et aller à l'état 77
     T_STRING  décalage et aller à l'état 78
 
-    elem_out  aller à l'état 136
+    elem_out  aller à l'état 139
 
 
-état 112
+état 114
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1232,38 +1267,42 @@ condition_expr (78)
     T_MINUS   décalage et aller à l'état 101
     T_MUL     décalage et aller à l'état 102
     T_DIV     décalage et aller à l'état 103
-    T_RPAREN  décalage et aller à l'état 118
+    T_RPAREN  décalage et aller à l'état 120
 
 
-état 113
+état 115
 
    26 affectation: T_IDENT T_ASSIGN expression T_SEMI .
 
     $défaut  réduction par utilisation de la règle 26 (affectation)
 
 
-état 114
+état 116
 
    27 affectation: T_IDENT T_LBRACK expression T_RBRACK . T_ASSIGN expression T_SEMI
 
-    T_ASSIGN  décalage et aller à l'état 137
-
-
-état 115
-
-    9 decl_define: T_DEFINE liste_vars T_COLON T_LBRACK type T_SEMI T_CONST_INT T_RBRACK . T_SEMI
-
-    T_SEMI  décalage et aller à l'état 138
-
-
-état 116
-
-   61 condition_expr: T_NON T_LPAREN condition_expr . T_RPAREN
-
-    T_RPAREN  décalage et aller à l'état 139
+    T_ASSIGN  décalage et aller à l'état 140
 
 
 état 117
+
+    9 decl_define: T_DEFINE liste_vars T_COLON T_LBRACK type T_SEMI T_CONST_INT T_RBRACK . T_SEMI
+
+    T_SEMI  décalage et aller à l'état 141
+
+
+état 118
+
+   59 condition_expr: condition_expr . T_AND condition_expr
+   60               | condition_expr . T_OR condition_expr
+   61               | T_NON T_LPAREN condition_expr . T_RPAREN
+
+    T_AND     décalage et aller à l'état 104
+    T_OR      décalage et aller à l'état 105
+    T_RPAREN  décalage et aller à l'état 142
+
+
+état 119
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1275,45 +1314,24 @@ condition_expr (78)
     T_MINUS   décalage et aller à l'état 101
     T_MUL     décalage et aller à l'état 102
     T_DIV     décalage et aller à l'état 103
-    T_RBRACK  décalage et aller à l'état 140
+    T_RBRACK  décalage et aller à l'état 143
 
 
-état 118
+état 120
 
    48 expression: T_LPAREN expression T_RPAREN .
 
     $défaut  réduction par utilisation de la règle 48 (expression)
 
 
-état 119
-
-   59 condition_expr: T_LPAREN condition_expr T_AND . condition_expr T_RPAREN
-
-    T_NON          décalage et aller à l'état 67
-    T_IDENT        décalage et aller à l'état 68
-    T_CONST_INT    décalage et aller à l'état 69
-    T_CONST_FLOAT  décalage et aller à l'état 70
-    T_LPAREN       décalage et aller à l'état 71
-
-    expression      aller à l'état 72
-    condition_expr  aller à l'état 141
-
-
-état 120
-
-   60 condition_expr: T_LPAREN condition_expr T_OR . condition_expr T_RPAREN
-
-    T_NON          décalage et aller à l'état 67
-    T_IDENT        décalage et aller à l'état 68
-    T_CONST_INT    décalage et aller à l'état 69
-    T_CONST_FLOAT  décalage et aller à l'état 70
-    T_LPAREN       décalage et aller à l'état 71
-
-    expression      aller à l'état 72
-    condition_expr  aller à l'état 142
-
-
 état 121
+
+   62 condition_expr: T_LPAREN condition_expr T_RPAREN .
+
+    $défaut  réduction par utilisation de la règle 62 (condition_expr)
+
+
+état 122
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1329,7 +1347,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 56 (condition_expr)
 
 
-état 122
+état 123
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1345,7 +1363,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 55 (condition_expr)
 
 
-état 123
+état 124
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1361,7 +1379,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 57 (condition_expr)
 
 
-état 124
+état 125
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1377,7 +1395,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 58 (condition_expr)
 
 
-état 125
+état 126
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1393,7 +1411,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 54 (condition_expr)
 
 
-état 126
+état 127
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1409,7 +1427,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 53 (condition_expr)
 
 
-état 127
+état 128
 
    44 expression: expression . T_PLUS expression
    44           | expression T_PLUS expression .
@@ -1423,7 +1441,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 44 (expression)
 
 
-état 128
+état 129
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1437,7 +1455,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 45 (expression)
 
 
-état 129
+état 130
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1448,7 +1466,7 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 46 (expression)
 
 
-état 130
+état 131
 
    44 expression: expression . T_PLUS expression
    45           | expression . T_MINUS expression
@@ -1459,52 +1477,76 @@ condition_expr (78)
     $défaut  réduction par utilisation de la règle 47 (expression)
 
 
-état 131
-
-   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN . T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
-
-    T_COLON  décalage et aller à l'état 143
-
-
 état 132
 
-   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr . T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
+   59 condition_expr: condition_expr . T_AND condition_expr
+   59               | condition_expr T_AND condition_expr .
+   60               | condition_expr . T_OR condition_expr
 
-    T_RPAREN  décalage et aller à l'état 144
+    T_OR  décalage et aller à l'état 105
+
+    $défaut  réduction par utilisation de la règle 59 (condition_expr)
 
 
 état 133
 
-   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO . borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
+   59 condition_expr: condition_expr . T_AND condition_expr
+   60               | condition_expr . T_OR condition_expr
+   60               | condition_expr T_OR condition_expr .
 
-    T_IDENT      décalage et aller à l'état 106
-    T_CONST_INT  décalage et aller à l'état 107
-
-    borne_for  aller à l'état 145
+    $défaut  réduction par utilisation de la règle 60 (condition_expr)
 
 
 état 134
+
+   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN . T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
+
+    T_COLON  décalage et aller à l'état 144
+
+
+état 135
+
+   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr . T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
+   59 condition_expr: condition_expr . T_AND condition_expr
+   60               | condition_expr . T_OR condition_expr
+
+    T_AND     décalage et aller à l'état 104
+    T_OR      décalage et aller à l'état 105
+    T_RPAREN  décalage et aller à l'état 145
+
+
+état 136
+
+   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO . borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
+
+    T_IDENT      décalage et aller à l'état 108
+    T_CONST_INT  décalage et aller à l'état 109
+
+    borne_for  aller à l'état 146
+
+
+état 137
 
    38 lecture: T_INPUT T_LPAREN T_IDENT T_RPAREN T_SEMI .
 
     $défaut  réduction par utilisation de la règle 38 (lecture)
 
 
-état 135
+état 138
 
    39 ecriture: T_OUT T_LPAREN liste_out T_RPAREN T_SEMI .
 
     $défaut  réduction par utilisation de la règle 39 (ecriture)
 
 
-état 136
+état 139
 
    41 liste_out: liste_out T_COMMA elem_out .
 
     $défaut  réduction par utilisation de la règle 41 (liste_out)
 
 
-état 137
+état 140
 
    27 affectation: T_IDENT T_LBRACK expression T_RBRACK T_ASSIGN . expression T_SEMI
 
@@ -1513,68 +1555,54 @@ condition_expr (78)
     T_CONST_FLOAT  décalage et aller à l'état 70
     T_LPAREN       décalage et aller à l'état 81
 
-    expression  aller à l'état 146
+    expression  aller à l'état 147
 
 
-état 138
+état 141
 
     9 decl_define: T_DEFINE liste_vars T_COLON T_LBRACK type T_SEMI T_CONST_INT T_RBRACK T_SEMI .
 
     $défaut  réduction par utilisation de la règle 9 (decl_define)
 
 
-état 139
+état 142
 
    61 condition_expr: T_NON T_LPAREN condition_expr T_RPAREN .
 
     $défaut  réduction par utilisation de la règle 61 (condition_expr)
 
 
-état 140
+état 143
 
    50 expression: T_IDENT T_LBRACK expression T_RBRACK .
 
     $défaut  réduction par utilisation de la règle 50 (expression)
 
 
-état 141
-
-   59 condition_expr: T_LPAREN condition_expr T_AND condition_expr . T_RPAREN
-
-    T_RPAREN  décalage et aller à l'état 147
-
-
-état 142
-
-   60 condition_expr: T_LPAREN condition_expr T_OR condition_expr . T_RPAREN
-
-    T_RPAREN  décalage et aller à l'état 148
-
-
-état 143
+état 144
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON . T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
 
-    T_LBRACE  décalage et aller à l'état 149
+    T_LBRACE  décalage et aller à l'état 148
 
 
-état 144
+état 145
 
    33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN . @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
 
     $défaut  réduction par utilisation de la règle 32 (@4)
 
-    @4  aller à l'état 150
-
-
-état 145
-
-   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for . T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
-
-    T_LBRACE  décalage et aller à l'état 151
+    @4  aller à l'état 149
 
 
 état 146
+
+   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for . T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
+
+    T_LBRACE  décalage et aller à l'état 150
+
+
+état 147
 
    27 affectation: T_IDENT T_LBRACK expression T_RBRACK T_ASSIGN expression . T_SEMI
    44 expression: expression . T_PLUS expression
@@ -1586,58 +1614,53 @@ condition_expr (78)
     T_MINUS  décalage et aller à l'état 101
     T_MUL    décalage et aller à l'état 102
     T_DIV    décalage et aller à l'état 103
-    T_SEMI   décalage et aller à l'état 152
-
-
-état 147
-
-   59 condition_expr: T_LPAREN condition_expr T_AND condition_expr T_RPAREN .
-
-    $défaut  réduction par utilisation de la règle 59 (condition_expr)
+    T_SEMI   décalage et aller à l'état 151
 
 
 état 148
-
-   60 condition_expr: T_LPAREN condition_expr T_OR condition_expr T_RPAREN .
-
-    $défaut  réduction par utilisation de la règle 60 (condition_expr)
-
-
-état 149
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE . @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
 
     $défaut  réduction par utilisation de la règle 28 (@1)
 
-    @1  aller à l'état 153
+    @1  aller à l'état 152
 
 
-état 150
+état 149
 
    33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 . T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI
 
-    T_LBRACE  décalage et aller à l'état 154
+    T_LBRACE  décalage et aller à l'état 153
 
 
-état 151
+état 150
 
    35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE . @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI
 
     $défaut  réduction par utilisation de la règle 34 (@5)
 
-    @5  aller à l'état 155
+    @5  aller à l'état 154
 
 
-état 152
+état 151
 
    27 affectation: T_IDENT T_LBRACK expression T_RBRACK T_ASSIGN expression T_SEMI .
 
     $défaut  réduction par utilisation de la règle 27 (affectation)
 
 
-état 153
+état 152
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 . partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
+
+    $défaut  réduction par utilisation de la règle 18 (partie_instructions)
+
+    partie_instructions  aller à l'état 155
+
+
+état 153
+
+   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE . partie_instructions T_RBRACE T_ENDLOOP T_SEMI
 
     $défaut  réduction par utilisation de la règle 18 (partie_instructions)
 
@@ -1646,7 +1669,7 @@ condition_expr (78)
 
 état 154
 
-   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE . partie_instructions T_RBRACE T_ENDLOOP T_SEMI
+   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 . partie_instructions T_RBRACE T_ENDFOR T_SEMI
 
     $défaut  réduction par utilisation de la règle 18 (partie_instructions)
 
@@ -1655,17 +1678,31 @@ condition_expr (78)
 
 état 155
 
-   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 . partie_instructions T_RBRACE T_ENDFOR T_SEMI
+   17 partie_instructions: partie_instructions . instruction
+   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions . T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
 
-    $défaut  réduction par utilisation de la règle 18 (partie_instructions)
+    error     décalage et aller à l'état 33
+    T_IF      décalage et aller à l'état 34
+    T_LOOP    décalage et aller à l'état 35
+    T_FOR     décalage et aller à l'état 36
+    T_INPUT   décalage et aller à l'état 37
+    T_OUT     décalage et aller à l'état 38
+    T_IDENT   décalage et aller à l'état 39
+    T_RBRACE  décalage et aller à l'état 158
 
-    partie_instructions  aller à l'état 158
+    instruction   aller à l'état 41
+    affectation   aller à l'état 42
+    condition     aller à l'état 43
+    boucle_while  aller à l'état 44
+    boucle_for    aller à l'état 45
+    lecture       aller à l'état 46
+    ecriture      aller à l'état 47
 
 
 état 156
 
    17 partie_instructions: partie_instructions . instruction
-   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions . T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
+   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions . T_RBRACE T_ENDLOOP T_SEMI
 
     error     décalage et aller à l'état 33
     T_IF      décalage et aller à l'état 34
@@ -1688,7 +1725,7 @@ condition_expr (78)
 état 157
 
    17 partie_instructions: partie_instructions . instruction
-   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions . T_RBRACE T_ENDLOOP T_SEMI
+   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions . T_RBRACE T_ENDFOR T_SEMI
 
     error     décalage et aller à l'état 33
     T_IF      décalage et aller à l'état 34
@@ -1710,102 +1747,79 @@ condition_expr (78)
 
 état 158
 
-   17 partie_instructions: partie_instructions . instruction
-   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions . T_RBRACE T_ENDFOR T_SEMI
+   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE . T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
 
-    error     décalage et aller à l'état 33
-    T_IF      décalage et aller à l'état 34
-    T_LOOP    décalage et aller à l'état 35
-    T_FOR     décalage et aller à l'état 36
-    T_INPUT   décalage et aller à l'état 37
-    T_OUT     décalage et aller à l'état 38
-    T_IDENT   décalage et aller à l'état 39
-    T_RBRACE  décalage et aller à l'état 161
-
-    instruction   aller à l'état 41
-    affectation   aller à l'état 42
-    condition     aller à l'état 43
-    boucle_while  aller à l'état 44
-    boucle_for    aller à l'état 45
-    lecture       aller à l'état 46
-    ecriture      aller à l'état 47
+    T_ELSE  décalage et aller à l'état 161
 
 
 état 159
 
-   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE . T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
+   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE . T_ENDLOOP T_SEMI
 
-    T_ELSE  décalage et aller à l'état 162
+    T_ENDLOOP  décalage et aller à l'état 162
 
 
 état 160
 
-   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE . T_ENDLOOP T_SEMI
+   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE . T_ENDFOR T_SEMI
 
-    T_ENDLOOP  décalage et aller à l'état 163
+    T_ENDFOR  décalage et aller à l'état 163
 
 
 état 161
-
-   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE . T_ENDFOR T_SEMI
-
-    T_ENDFOR  décalage et aller à l'état 164
-
-
-état 162
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE . @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
 
     $défaut  réduction par utilisation de la règle 29 (@2)
 
-    @2  aller à l'état 165
+    @2  aller à l'état 164
+
+
+état 162
+
+   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP . T_SEMI
+
+    T_SEMI  décalage et aller à l'état 165
 
 
 état 163
 
-   33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP . T_SEMI
+   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR . T_SEMI
 
     T_SEMI  décalage et aller à l'état 166
 
 
 état 164
 
-   35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR . T_SEMI
+   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 . T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
 
-    T_SEMI  décalage et aller à l'état 167
+    T_LBRACE  décalage et aller à l'état 167
 
 
 état 165
-
-   30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 . T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI
-
-    T_LBRACE  décalage et aller à l'état 168
-
-
-état 166
 
    33 boucle_while: T_LOOP T_WHILE @3 T_LPAREN condition_expr T_RPAREN @4 T_LBRACE partie_instructions T_RBRACE T_ENDLOOP T_SEMI .
 
     $défaut  réduction par utilisation de la règle 33 (boucle_while)
 
 
-état 167
+état 166
 
    35 boucle_for: T_FOR T_IDENT T_FOR_IN borne_for T_TO borne_for T_LBRACE @5 partie_instructions T_RBRACE T_ENDFOR T_SEMI .
 
     $défaut  réduction par utilisation de la règle 35 (boucle_for)
 
 
-état 168
+état 167
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE . partie_instructions T_RBRACE T_ENDIF T_SEMI
 
     $défaut  réduction par utilisation de la règle 18 (partie_instructions)
 
-    partie_instructions  aller à l'état 169
+    partie_instructions  aller à l'état 168
 
 
-état 169
+état 168
 
    17 partie_instructions: partie_instructions . instruction
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions . T_RBRACE T_ENDIF T_SEMI
@@ -1817,7 +1831,7 @@ condition_expr (78)
     T_INPUT   décalage et aller à l'état 37
     T_OUT     décalage et aller à l'état 38
     T_IDENT   décalage et aller à l'état 39
-    T_RBRACE  décalage et aller à l'état 170
+    T_RBRACE  décalage et aller à l'état 169
 
     instruction   aller à l'état 41
     affectation   aller à l'état 42
@@ -1828,21 +1842,21 @@ condition_expr (78)
     ecriture      aller à l'état 47
 
 
-état 170
+état 169
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE . T_ENDIF T_SEMI
 
-    T_ENDIF  décalage et aller à l'état 171
+    T_ENDIF  décalage et aller à l'état 170
 
 
-état 171
+état 170
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF . T_SEMI
 
-    T_SEMI  décalage et aller à l'état 172
+    T_SEMI  décalage et aller à l'état 171
 
 
-état 172
+état 171
 
    30 condition: T_IF T_LPAREN condition_expr T_RPAREN T_THEN T_COLON T_LBRACE @1 partie_instructions T_RBRACE T_ELSE @2 T_LBRACE partie_instructions T_RBRACE T_ENDIF T_SEMI .
 
